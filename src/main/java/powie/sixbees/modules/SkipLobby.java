@@ -57,7 +57,7 @@ public class SkipLobby extends Module {
             Component text = textDisplay.getEntityData().get(TextDisplayAccessor.dataTextId());
             if (text.getString().equalsIgnoreCase("\nWalk into the portal\nto play 6b6t\n")) {
                 target = textDisplay;
-                Modules.get().get(Timer.class).setOverride(50); // yes this is all that there is to it
+                Modules.get().get(Timer.class).setOverride(30); // yes this is all that there is to it
             }
             return true;
         });

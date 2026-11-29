@@ -24,26 +24,23 @@ import java.util.regex.Pattern;
 import static powie.sixbees.hud.SixBeesStarscript.setTpFields;
 
 public class ChatListener {
-    private static final Pattern YOU_TO_OTHER_PATTERN = Pattern.compile("^Teleporting in (\\d+) seconds\\.\\.\\. \\[Cancel]$");
-    // Teleporting to PixelAllay in 15 seconds. Click [Cancel] to stop it.
-    private static final Pattern REQUEST_ACCEPT_PATTERN = Pattern.compile("^Your request sent to (.+?) was accepted!$");
-    private static final Pattern TPA_CANCEL_PATTERN = Pattern.compile("^You cancelled the teleport to (.+)!$");
-    private static final Pattern HOME_TELEPORT_PATTERN = Pattern.compile("^Teleporting to (.+?) in (\\d+) seconds\\. \\[Cancel]$");
-    private static final Pattern OTHER_TO_YOU_PATTERN = Pattern.compile("^Request from (.+?) accepted! \\[Cancel]$");
-    // Request from PixelAllay accepted. PixelAllay arrives in 15 seconds. Click [Cancel] to stop it.
-    private static final Pattern HOTSPOT_TELEPORT_PATTERN = Pattern.compile("^Teleporting you to hotspot of (.+?) in (\\d+) seconds\\. \\[Cancel]$");
+    private static final Pattern YOU_TO_OTHER_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\..*$");    private static final Pattern REQUEST_ACCEPT_PATTERN = pattern("^Your request sent to (.+?) was accepted!$");
+    private static final Pattern TPA_CANCEL_PATTERN = pattern("^You cancelled the teleport to (.+)!$");
+    private static final Pattern HOME_TELEPORT_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\. \\[Cancel]$");
+    private static final Pattern OTHER_TO_YOU_PATTERN = pattern("^Request from (.+?) accepted\\. .+? arrives in (\\d+) seconds\\..*$");
+    private static final Pattern HOTSPOT_TELEPORT_PATTERN = pattern("^Teleporting you to hotspot of (.+?) in (\\d+) seconds\\. \\[Cancel]$");
 
     private static final List<TeleportHandler> HANDLERS = List.of(
-        new TeleportHandler(YOU_TO_OTHER_PATTERN, m -> setTpFields(Integer.parseInt(m.group(1)), null)),
+        new TeleportHandler(YOU_TO_OTHER_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
         new TeleportHandler(REQUEST_ACCEPT_PATTERN, m -> setTpFields(-1, m.group(1))),
-        new TeleportHandler(OTHER_TO_YOU_PATTERN, m -> setTpFields(15, m.group(1))), // its always 15 right??
+        new TeleportHandler(OTHER_TO_YOU_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
         new TeleportHandler(HOME_TELEPORT_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
         new TeleportHandler(HOTSPOT_TELEPORT_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
 
         // cancels / failures (fuck these inconsistencies)
         clearOn(TPA_CANCEL_PATTERN),
         clearOn("^Teleport failed.*$"),
-        clearOn("(?i)^Your pending teleport has been cancelled\\.$"),
+        clearOn("^Your pending teleport has been cancelled\\.$"),
         clearOn("^Successfully cancelled your pending teleport request to:.*$"),
         clearOn("^You have no pending teleport requests to cancel!$"),
         clearOn("^Your pending teleport has been cancelled\\.$")
@@ -86,11 +83,15 @@ public class ChatListener {
         }
     }
 
+    private static Pattern pattern(String regex) {
+        return Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
+    }
+
     private static TeleportHandler clearOn(Pattern pattern) {
         return new TeleportHandler(pattern, _ -> setTpFields(0, ""));
     }
 
     private static TeleportHandler clearOn(String regex) {
-        return clearOn(Pattern.compile(regex));
+        return clearOn(pattern(regex));
     }
 }

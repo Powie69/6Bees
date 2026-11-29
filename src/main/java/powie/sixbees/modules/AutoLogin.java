@@ -17,6 +17,7 @@ import meteordevelopment.meteorclient.settings.StringSetting;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.orbit.EventHandler;
+import meteordevelopment.orbit.EventPriority;
 import powie.sixbees.SixBees;
 
 import java.util.regex.Pattern;
@@ -56,7 +57,7 @@ public class AutoLogin extends Module {
         super(SixBees.CATEGORY, "auto-login", "Runs /login command when you join 6b6t.");
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGH) // high so it works with anti-spam
     private void onMessageReceived(ReceiveMessageEvent event) {
         if (mc.hasSingleplayerServer()) return;
         if (!is6B6T()) return;

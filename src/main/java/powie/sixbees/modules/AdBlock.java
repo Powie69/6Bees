@@ -61,6 +61,7 @@ public class AdBlock extends Module {
         "▬▬▬▬▬▬▬▬▬▬ 6b6t »"
     );
 
+    // TODO: setting for blocking github links maybe
     public AdBlock() {
         super(SixBees.CATEGORY, "ad-block", "Blocks ads in various mediums");
     }
