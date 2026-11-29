@@ -6,7 +6,8 @@
     "ClientPacketListenerMixin",
     "DisconnectedScreenMixin",
     "MapRendererMixin",
-    "ServerboundCustomPayloadPacket"
+    "ServerboundCustomPayloadPacket",
+    "TextDisplayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

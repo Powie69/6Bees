@@ -25,10 +25,12 @@ import static powie.sixbees.hud.SixBeesStarscript.setTpFields;
 
 public class ChatListener {
     private static final Pattern YOU_TO_OTHER_PATTERN = Pattern.compile("^Teleporting in (\\d+) seconds\\.\\.\\. \\[Cancel]$");
+    // Teleporting to PixelAllay in 15 seconds. Click [Cancel] to stop it.
     private static final Pattern REQUEST_ACCEPT_PATTERN = Pattern.compile("^Your request sent to (.+?) was accepted!$");
     private static final Pattern TPA_CANCEL_PATTERN = Pattern.compile("^You cancelled the teleport to (.+)!$");
     private static final Pattern HOME_TELEPORT_PATTERN = Pattern.compile("^Teleporting to (.+?) in (\\d+) seconds\\. \\[Cancel]$");
     private static final Pattern OTHER_TO_YOU_PATTERN = Pattern.compile("^Request from (.+?) accepted! \\[Cancel]$");
+    // Request from PixelAllay accepted. PixelAllay arrives in 15 seconds. Click [Cancel] to stop it.
     private static final Pattern HOTSPOT_TELEPORT_PATTERN = Pattern.compile("^Teleporting you to hotspot of (.+?) in (\\d+) seconds\\. \\[Cancel]$");
 
     private static final List<TeleportHandler> HANDLERS = List.of(
