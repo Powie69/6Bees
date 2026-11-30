@@ -29,7 +29,7 @@ public class AdBlock extends Module {
 
     private final BoolSetting filterChat = sgGeneral.add(new BoolSetting.Builder()
         .name("chat")
-        .description("Blocks server messages telling you about commands and voting")
+        .description("Blocks server announcements")
         .defaultValue(true)
         .onChanged(_ -> isAllSettingsOff())
         .build()
@@ -56,12 +56,12 @@ public class AdBlock extends Module {
      */
     private final Pattern discordLinkPattern = Pattern.compile("(https://)?(www\\.)?(((discord(app)?)?\\.com/invite)|((discord(app)?)?\\.gg))/(?<invite>.+)");
     private final List<String> startsWithRules = List.of(
-        "---------------------------",
         "Please add your email ",
         "▬▬▬▬▬▬▬▬▬▬ 6b6t »"
     );
 
-    // TODO: setting for blocking github links maybe
+    // TODO: setting for blocking GitHub links maybe
+    // TODO: custom widget for showing blocked stats
     public AdBlock() {
         super(SixBees.CATEGORY, "ad-block", "Blocks ads in various mediums");
     }

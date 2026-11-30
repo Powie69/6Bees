@@ -101,7 +101,7 @@ public class BaseTab extends Tab {
         }
     }
 
-    // TODO: fix bug where pressing ESC doesn't return to parent window on some cases.
+    // TODO: fix bug where pressing ESC doesn't return to parent window in some cases.
     public static class AddBaseScreen extends WindowScreen {
         private final AddBaseSettings settings = new AddBaseSettings();
         private final boolean isEdit;

@@ -121,7 +121,7 @@ public class TpTweaks extends Module {
     }
 
     private boolean blockCancelMessage(String message) {
-        if (!autoCancelPreviousTpa.get()) return false;
+        if (!autoCancelPreviousTpa.get() || !blockNextCancelMessage) return false;
         Matcher matcher = TPA_CANCEL_PATTERN.matcher(message);
         if (!matcher.matches() && !message.equalsIgnoreCase(NO_TP_TO_CANCEL_PATTERN)) return false;
         blockNextCancelMessage = false;
@@ -148,7 +148,6 @@ public class TpTweaks extends Module {
             }
             case null, default -> throw new IllegalStateException("Invalid AutoDeny value: " + autoDeny.get());
         }
-
     }
 
     private void sendDenyCommand(String sender) {

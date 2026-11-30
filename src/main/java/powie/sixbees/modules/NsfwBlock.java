@@ -32,7 +32,7 @@ public class NsfwBlock extends Module {
 
     public final Setting<Boolean> replace = sgGeneral.add(new BoolSetting.Builder()
         .name("replace-with-6bees-logo")
-        .description("Replaces the nsfw map art with 6bees logo")
+        .description("Replaces the NSFW map art with 6bees logo")
         .defaultValue(true)
         .build()
     );
@@ -62,7 +62,7 @@ public class NsfwBlock extends Module {
 
         l.add(theme.horizontalSeparator()).expandX();
 
-        l.add(theme.label("If a nsfw map ins't blocked,\nplease consider contributing to the data set <3"));
+        l.add(theme.label("If a NSFW map ins't blocked,\nplease consider contributing to the data set <3"));
         WButton sixBeesDataButton = l.add(theme.button("View 6bees-data on GitHub")).widget();
         sixBeesDataButton.action = () -> Blaze3D.openUri(URI.create("https://github.com/Powie69/6bees-data"));
         return l;

@@ -10,6 +10,7 @@
 package powie.sixbees.modules;
 
 import meteordevelopment.meteorclient.events.game.GameJoinedEvent;
+import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.GuiThemes;
@@ -22,6 +23,7 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.misc.MeteorStarscript;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.world.phys.Vec3;
 import org.meteordev.starscript.Script;
 import powie.sixbees.SixBees;
@@ -119,12 +121,17 @@ public class BaseMacro extends Module {
     @EventHandler
     private void onTick(TickEvent.Post event) {
         commandExecution();
-        checkBase();
+        checkBaseOnTick();
     }
 
     @EventHandler
     private void onGameJoined(GameJoinedEvent event) {
         lastPlayerPos = mc.player.position();
+    }
+
+    @EventHandler
+    private void onReceivePacket(PacketEvent.Receive event) {
+        if (event.packet instanceof ClientboundRespawnPacket) checkBase();
     }
 
     private void commandExecution() {
@@ -141,7 +148,7 @@ public class BaseMacro extends Module {
         if (commandsToRun.isEmpty()) isRunning = false;
     }
 
-    private void checkBase() {
+    private void checkBaseOnTick() {
         if (isRunning) return;
         if (checkDelayAccumulator <= checkDelay.get()) {
             checkDelayAccumulator++;
@@ -149,12 +156,16 @@ public class BaseMacro extends Module {
         }
         if (lastPlayerPos != null && lastPlayerPos.equals(mc.player.position())) return;
         lastPlayerPos = mc.player.position();
+        checkBase();
+        checkDelayAccumulator = 0;
+    }
+
+    private void checkBase() {
         if (isCurrentlyInsideOfBase) {
             if (!BaseUtils.isInBase()) prepareToRun(leaveCommandsCompiledList);
         } else {
             if (BaseUtils.isInBase()) prepareToRun(enterCommandsCompiledList);
         }
-        checkDelayAccumulator = 0;
     }
 
     private void prepareToRun(List<Script> list) {
