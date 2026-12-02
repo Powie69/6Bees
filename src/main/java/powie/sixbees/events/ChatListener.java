@@ -26,6 +26,10 @@ import static powie.sixbees.hud.SixBeesStarscript.setTpFields;
 // The request from NCRKit timed out.
 // You have to wait 2m 42s to teleport again.
 
+//  Teleporting to spawn in 30s. Don't move and don't take damage.
+// Wait 27 seconds before requesting this player again.
+// ✦ You're now playing on worker-1, hosted on node-15 in us-east.
+
 public class ChatListener {
     private static final Pattern YOU_TO_OTHER_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\..*$");
     private static final Pattern OTHER_TO_YOU_PATTERN = pattern("^Request from (.+?) accepted\\. .+? arrives in (\\d+) seconds\\..*$");
@@ -45,8 +49,7 @@ public class ChatListener {
         clearOn("^Your pending teleport has been cancelled\\.$"),
         clearOn("^Successfully cancelled your pending teleport request to:.*$"),
         clearOn("^You crouched, so the teleport was cancelled..*$"),
-        clearOn("^You have no pending teleport requests to cancel!$"),
-        clearOn("^Your pending teleport has been cancelled\\.$")
+        clearOn("^You have no pending teleport requests to cancel!$")
     );
 
     private boolean active = false;

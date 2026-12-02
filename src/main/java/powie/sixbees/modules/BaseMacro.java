@@ -10,6 +10,7 @@
 package powie.sixbees.modules;
 
 import meteordevelopment.meteorclient.events.game.GameJoinedEvent;
+import meteordevelopment.meteorclient.events.game.ReceiveMessageEvent;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.gui.GuiTheme;
@@ -34,11 +35,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
+import java.util.regex.Pattern;
 
 public class BaseMacro extends Module {
-    private final SettingGroup sgGeneral = this.settings.getDefaultGroup();
-    private final SettingGroup sgEnter = this.settings.createGroup("Enter");
-    private final SettingGroup sgLeave = this.settings.createGroup("Leave");
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
+    private final SettingGroup sgEnter = settings.createGroup("Enter");
+    private final SettingGroup sgLeave = settings.createGroup("Leave");
 
     // General
     private final Setting<Integer> checkDelay = sgGeneral.add(new IntSetting.Builder()
@@ -90,10 +92,11 @@ public class BaseMacro extends Module {
         .build()
     );
 
-    private final Queue<Script> commandsToRun = new ArrayDeque<>();
+    private final Pattern FOLIA_REGION_CHANGE = Pattern.compile("✦ You're now playing on [\\w-]+, hosted on [\\w-]+ in [\\w-]+\\.");
 
+    private final Queue<Script> commandsToRun = new ArrayDeque<>();
     private int checkDelayAccumulator, intervalDelayAccumulator;
-    private boolean isFirstCommand, isRunning, isCurrentlyInsideOfBase;
+    private boolean isFirstCommand, isCurrentlyInsideOfBase;
     private Vec3 lastPlayerPos;
 
     public BaseMacro() {
@@ -129,13 +132,23 @@ public class BaseMacro extends Module {
         lastPlayerPos = mc.player.position();
     }
 
+    /**
+     * Didn't use accept teleportation as it's too spammy if your rubberbanding<br>
+     * still inconsistent for detecting teleports
+     */
     @EventHandler
     private void onReceivePacket(PacketEvent.Receive event) {
         if (event.packet instanceof ClientboundRespawnPacket) checkBase();
     }
 
+    @EventHandler
+    private void onMessageReceive(ReceiveMessageEvent event) {
+        String message = event.getMessage().getString();
+        if (FOLIA_REGION_CHANGE.matcher(message).find()) checkBase();
+    }
+
     private void commandExecution() {
-        if (!isRunning) return;
+        if (commandsToRun.isEmpty()) return;
         if (intervalDelayAccumulator <= intervalDelay.get() && !isFirstCommand) {
             intervalDelayAccumulator++;
             return;
@@ -144,28 +157,26 @@ public class BaseMacro extends Module {
         ChatUtils.sendPlayerMsg(MeteorStarscript.run(commandsToRun.poll()), shouldAddToChatHistory.get());
         isFirstCommand = false;
         intervalDelayAccumulator = 0;
-
-        if (commandsToRun.isEmpty()) isRunning = false;
     }
 
     private void checkBaseOnTick() {
-        if (isRunning) return;
+        if (!commandsToRun.isEmpty()) return;
         if (checkDelayAccumulator <= checkDelay.get()) {
             checkDelayAccumulator++;
             return;
         }
         if (lastPlayerPos != null && lastPlayerPos.equals(mc.player.position())) return;
-        lastPlayerPos = mc.player.position();
         checkBase();
-        checkDelayAccumulator = 0;
     }
 
     private void checkBase() {
+        lastPlayerPos = mc.player.position();
         if (isCurrentlyInsideOfBase) {
             if (!BaseUtils.isInBase()) prepareToRun(leaveCommandsCompiledList);
         } else {
             if (BaseUtils.isInBase()) prepareToRun(enterCommandsCompiledList);
         }
+        checkDelayAccumulator = 0;
     }
 
     private void prepareToRun(List<Script> list) {
@@ -173,7 +184,6 @@ public class BaseMacro extends Module {
         if (list.isEmpty()) return;
         commandsToRun.addAll(list);
         isFirstCommand = true;
-        isRunning = true;
     }
 
     private void removeEmptyCommands() {
@@ -194,6 +204,4 @@ public class BaseMacro extends Module {
             }
         }
     }
-
-
 }

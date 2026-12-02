@@ -750,9 +750,7 @@ public class EFly extends Module {
         lastJumpPressed = jumpPressed;
     }
 
-
     // Resets
-
     private void zeroAcceleration() {
         resetHorizontalAcceleration();
         resetVerticalAcceleration();

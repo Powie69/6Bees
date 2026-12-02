@@ -21,7 +21,6 @@ import static powie.sixbees.utils.Config.readBases;
 public class BaseUtils {
     /**
      * @return The name of the base
-     * @see <a href="https://en.wikipedia.org/wiki/Euclidean_distance">Formula</a>
      */
     public static String getBaseName() {
         Map<String, Base> bases = readBases();

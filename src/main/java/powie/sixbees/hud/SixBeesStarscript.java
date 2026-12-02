@@ -31,7 +31,7 @@ public class SixBeesStarscript {
         if (destination != null) tpDestination = destination;
     }
 
-    private static class EventListener {
+    private static class StaticCountdownListener {
         @EventHandler
         private void onTick(TickEvent.Post event) {
             if (tpSeconds > 0) tpSeconds--;
@@ -39,7 +39,7 @@ public class SixBeesStarscript {
     }
 
     public static void init() {
-        MeteorClient.EVENT_BUS.subscribe(new EventListener()); // Ts so buns
+        MeteorClient.EVENT_BUS.subscribe(new StaticCountdownListener());
 
         MeteorStarscript.ss.set("sixbees", new ValueMap()
             .set("base", SixBeesStarscript::handleBase)
