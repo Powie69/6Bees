@@ -27,7 +27,7 @@ import powie.sixbees.SixBees;
 import static powie.sixbees.utils.BaseUtils.isInBase;
 
 public class AntiBedTrap extends Module {
-    private final SettingGroup sgGeneral = this.settings.getDefaultGroup();
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final Setting<Boolean> allowInBase = sgGeneral.add(new BoolSetting.Builder()
         .name("allow-in-base")

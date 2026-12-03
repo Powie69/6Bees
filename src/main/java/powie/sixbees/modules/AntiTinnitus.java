@@ -21,7 +21,7 @@ public class AntiTinnitus extends Module {
      * skidded from <a href="https://github.com/H1ggsK/BlackOut">Blackout</a>
      */
 
-    private final SettingGroup sgExplosion = this.settings.createGroup("Explosion");
+    private final SettingGroup sgExplosion = settings.createGroup("Explosion");
 
     public final BoolSetting explosionSound = sgExplosion.add(new BoolSetting.Builder()
         .name("explosion-sound")

@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 import static powie.sixbees.utils.Checks.is6B6T;
 
 public class AdBlock extends Module {
-    private final SettingGroup sgGeneral = this.settings.getDefaultGroup();
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final BoolSetting filterChat = sgGeneral.add(new BoolSetting.Builder()
         .name("chat")

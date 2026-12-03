@@ -36,7 +36,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public class MapIdNametags extends Module {
-    private final SettingGroup sgGeneral = this.settings.getDefaultGroup();
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgColor = settings.createGroup("Color");
 
     // General

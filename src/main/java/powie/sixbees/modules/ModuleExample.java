@@ -24,8 +24,8 @@ import net.minecraft.world.phys.AABB;
 import powie.sixbees.SixBees;
 
 public class ModuleExample extends Module {
-    private final SettingGroup sgGeneral = this.settings.getDefaultGroup();
-    private final SettingGroup sgRender = this.settings.createGroup("Render");
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
+    private final SettingGroup sgRender = settings.createGroup("Render");
 
     /**
      * Example setting.
