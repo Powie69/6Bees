@@ -49,7 +49,7 @@ public class SixBees extends MeteorAddon {
         if (isDevEnvOrHasExtraArgs()) {
             // avoid getting addon scrapped as these are extra/dev modules
             List<Module> devModules = List.of(
-                new AutoLogin(),
+                new Debugger(),
                 new ExportMapId()
             );
             devModules.forEach(Modules.get()::add);
@@ -61,6 +61,7 @@ public class SixBees extends MeteorAddon {
         Modules.get().add(new AntiBedTrap());
         Modules.get().add(new AntiTinnitus());
         Modules.get().add(new AntiWeb());
+        Modules.get().add(new AutoLogin());
         Modules.get().add(new AutoWhisper());
         Modules.get().add(new BaseMacro());
         Modules.get().add(new DoubleEchest());

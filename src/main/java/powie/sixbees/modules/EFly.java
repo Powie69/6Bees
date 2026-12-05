@@ -44,11 +44,9 @@ import powie.sixbees.SixBees;
 import java.util.ArrayDeque;
 
 /**
- * Yeah its a skid of voltrafly.
- * but im learning about its "asymptote growth" type shi, im not gonna blindly ctrl + c -> ctrl + v this.
- * ill give proper attribution once this is released
- *
- * @author Powie69
+ * Acceleration logic is derived from Volytra fly (CC0-1.0) authored by Volizray
+ * @see <a href="https://en.wikipedia.org/wiki/Exponential_smoothing">Exponential Smoothing</a>
+ * @see <a href="https://github.com/Volizray/VolytraFly-Addon">Volytra fly addon</a>
  */
 public class EFly extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
