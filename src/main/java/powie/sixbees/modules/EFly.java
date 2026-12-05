@@ -41,6 +41,7 @@ import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import powie.sixbees.SixBees;
 
+import java.util.ArrayDeque;
 
 /**
  * Yeah its a skid of voltrafly.
@@ -49,11 +50,13 @@ import powie.sixbees.SixBees;
  *
  * @author Powie69
  */
-
 public class EFly extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgSpeed = settings.createGroup("Speed");
+    private final SettingGroup sgInventory = settings.createGroup("Inventory");
 
+    // Settings
+    // General
     public final Setting<Boolean> autoTakeOff = sgGeneral.add(new BoolSetting.Builder()
         .name("auto-take-off")
         .description("Automatically takes off when you hold jump without needing to double jump.")
@@ -61,18 +64,10 @@ public class EFly extends Module {
         .build()
     );
 
-    public final Setting<Boolean> deployInWater = sgGeneral.add(new BoolSetting.Builder()
-        .name("deploy-in-water")
-        .description("gives you the ability to deploy your elytra while swimming")
-        .defaultValue(true)
-        .build()
-    );
-
     public final Setting<Boolean> stopInWater = sgGeneral.add(new BoolSetting.Builder()
         .name("stop-in-water")
         .description("Stops flying in water.")
         .defaultValue(false)
-        .visible(() -> !deployInWater.get())
         .build()
     );
 
@@ -122,29 +117,6 @@ public class EFly extends Module {
         .build()
     );
 
-    public final Setting<ChestSwapMode> chestSwap = sgGeneral.add(new EnumSetting.Builder<ChestSwapMode>()
-        .name("chest-swap")
-        .description("Enables ChestSwap when toggling this module.")
-        .defaultValue(ChestSwapMode.Always)
-        .build()
-    );
-
-    public final Setting<Boolean> replace = sgGeneral.add(new BoolSetting.Builder()
-        .name("elytra-replace")
-        .description("Replaces broken elytra with a new elytra.")
-        .defaultValue(false)
-        .build()
-    );
-
-    public final Setting<Integer> replaceDurability = sgGeneral.add(new IntSetting.Builder()
-        .name("replace-durability")
-        .description("The durability threshold your elytra will be replaced at.")
-        .defaultValue(2)
-        .sliderRange(1, 500)
-        .visible(replace::get)
-        .build()
-    );
-
     public final Setting<Boolean> overdrive = sgGeneral.add(new BoolSetting.Builder()
         .name("overdrive")
         .description("Applies dark magic to force near-instant acceleration to max speed")
@@ -152,6 +124,7 @@ public class EFly extends Module {
         .build()
     );
 
+    // Speed: horizontal
     public final Setting<Double> minimumHorizontalSpeed = sgSpeed.add(new DoubleSetting.Builder()
         .name("minimum-horizontal-speed")
         .description("The speed you start at when moving horizontally (before acceleration starts)")
@@ -185,6 +158,7 @@ public class EFly extends Module {
         .build()
     );
 
+    // Speed: vertical
     public final Setting<Boolean> accelerateUpward = sgSpeed.add(new BoolSetting.Builder()
         .name("accelerate-upward")
         .description("Also accelerates upwards. Not recommended if vertical speed goes above 5.999")
@@ -225,50 +199,98 @@ public class EFly extends Module {
         .build()
     );
 
-    // constants
-    // Ticks to hold the current speed before accelerating again. Applied on take-off,
-    // after speed-costing hits and each time the module is switched back on
+    // Speed: rubberband cap
+    public final Setting<Boolean> rubberbandSpeedCap = sgSpeed.add(new BoolSetting.Builder()
+        .name("rubberband-speed-cap")
+        .description("Checks if rubberbanding is happening frequently near this value. If it is, it'll limit your speed for a little while for smoother flight.")
+        .defaultValue(true)
+        .build()
+    );
+
+    public final Setting<Double> rubberbandSpeedCapThreshold = sgSpeed.add(new DoubleSetting.Builder()
+        .name("rubberband-speed-cap-threshold")
+        .description("The speed (blocks per second) you think rubberbands are happening frequently at, and to limit your speed to if so")
+        .defaultValue(200.0)
+        .min(0)
+        .sliderMax(400)
+        .visible(rubberbandSpeedCap::get)
+        .build()
+    );
+
+    // Inventory
+    public final Setting<ChestSwapMode> chestSwap = sgInventory.add(new EnumSetting.Builder<ChestSwapMode>()
+        .name("chest-swap")
+        .description("Enables ChestSwap when toggling this module.")
+        .defaultValue(ChestSwapMode.Always)
+        .build()
+    );
+
+    public final Setting<Boolean> replace = sgInventory.add(new BoolSetting.Builder()
+        .name("elytra-replace")
+        .description("Replaces broken elytra with a new elytra.")
+        .defaultValue(false)
+        .build()
+    );
+
+    public final Setting<Integer> replaceDurability = sgInventory.add(new IntSetting.Builder()
+        .name("replace-durability")
+        .description("The durability threshold your elytra will be replaced at.")
+        .defaultValue(2)
+        .sliderRange(1, 500)
+        .visible(replace::get)
+        .build()
+    );
+
+    // Constants
     private static final int ACCELERATION_DELAY_TICKS = 1;
 
-    // After a rubberband, how many ticks' worth of acceleration to take off the speed
-    private static final int RUBBERBAND_REWIND_TICKS = 15;
-
-    // Overdrive runs this many flight ticks per game tick
     private static final double OVERDRIVE_MULTIPLIER = 50.0;
-    // The ramp counts as topped out at this fraction of maximum-horizontal-speed (the plateau curve
-    // only ever creeps towards the top speed, so waiting for an exact match would never finish)
-    private static final double OVERDRIVE_OFF_FRACTION = 0.995;
-    // Once Overdrive has used up its extra ticks it stays off until speed is back at or below this
+    private static final double OVERDRIVE_OFF_FRACTION = 0.995; // counts as "at max speed"
     private static final double OVERDRIVE_REARM_SPEED = 2.999;
 
-    // states
+    private static final int RUBBERBAND_REWIND_TICKS = 15;
+    private static final double RUBBERBAND_CAP_TOLERANCE_PERCENT = 5.0;
+    private static final double RUBBERBAND_CAP_DURATION_SECONDS = 10.0;
+    private static final int RUBBERBAND_CAP_TRIGGER_COUNT = 3;
+    private static final long RUBBERBAND_CAP_TRIGGER_WINDOW_NANOS = 3_000_000_000L;
+
+    private static final int AUTO_TAKEOFF_TICKS = 8;
+
+    // State
+    // Horizontal ramp
     private double currentHorizontalSpeed;
     private boolean atMaxSpeed;
     private int accelerationDelayTicks;
 
+    // Vertical ramp
     private double currentVerticalSpeed;
     private boolean atMaxVerticalSpeed;
     private int verticalAccelerationDelayTicks;
 
-    // Per-tick movement being built up in onPlayerMove
+    // Per-tick movement
     private double velX, velY, velZ;
     private Vec3 forward, right;
 
-    // Where the player was and how fast this module told them to move on the previous glide tick,
-    // used to tell whether a horizontal collision actually cost speed (see resetRampOnCollision)
+    // Previous glide tick, used to detect speed lost to collisions
     private Vec3 lastGlidePos;
     private double lastGlideIntendedSpeed;
 
     // Overdrive
-    private double overdriveCarry;          // leftover fraction of an extra tick (so 2.5 averages out)
-    private boolean overdriveSpent;         // ramp has topped out; cleared when speed drops back down
-    private boolean overdriveExtraTick;     // true only while an Overdrive extra tick is running
+    private double overdriveCarry;
+    private boolean overdriveSpent;
+    private boolean overdriveExtraTick;
 
-    // Auto take-off (hold jump for 8 ticks to launch)
+    // Rubberband cap
+    private int rubberbandCapTicksLeft;
+    private double rubberbandCapSpeed; // blocks per tick
+    private final ArrayDeque<Long> rubberbandQualifyingTimestamps = new ArrayDeque<>();
+
+    // Auto take-off
     private boolean lastJumpPressed;
     private boolean incrementJumpTimer;
     private int jumpTimer;
 
+    // Listeners
     private final StaticInstaDropListener staticInstaDropListener = new StaticInstaDropListener();
     private final StaticGroundListener staticGroundListener = new StaticGroundListener();
 
@@ -276,6 +298,7 @@ public class EFly extends Module {
         super(SixBees.CATEGORY, "EFly", "Elytra fly optimized for 6b6t");
     }
 
+    // Lifecycle
     @Override
     public void onActivate() {
         atMaxSpeed = false;
@@ -288,11 +311,12 @@ public class EFly extends Module {
         lastJumpPressed = false;
         incrementJumpTimer = false;
         jumpTimer = 0;
+        rubberbandCapTicksLeft = 0;
+        rubberbandQualifyingTimestamps.clear();
         MeteorClient.EVENT_BUS.unsubscribe(staticInstaDropListener);
         MeteorClient.EVENT_BUS.unsubscribe(staticGroundListener);
 
-        // Carry over real horizontal speed instead of snapping back to the minimum, so turning the
-        // module on while already moving picks the ramp up from wherever you actually were
+        // Keep real speed if already moving instead of restarting from the minimum
         double measuredSpeed = Math.hypot(mc.player.getDeltaMovement().x(), mc.player.getDeltaMovement().z());
         currentHorizontalSpeed = Math.clamp(measuredSpeed, minimumHorizontalSpeed.get(), maximumHorizontalSpeed.get());
         if (currentHorizontalSpeed >= maximumHorizontalSpeed.get()) atMaxSpeed = true;
@@ -316,30 +340,25 @@ public class EFly extends Module {
         if (instaDrop.get() && mc.player.isFallFlying()) MeteorClient.EVENT_BUS.subscribe(staticInstaDropListener);
     }
 
+    // Events
     @EventHandler
     private void onPlayerMove(PlayerMoveEvent event) {
         if (!mc.player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)) return;
 
         autoTakeoff();
 
-        if (deployInWater.get()
-            && mc.options.keyJump.isDown()
-            && !mc.player.isFallFlying()
-            && mc.player.isInLiquid()) {
-            mc.player.startFallFlying();
-        }
-
         if (!mc.player.isFallFlying()) {
             lastGlidePos = null;
             lastGlideIntendedSpeed = 0;
             return;
         }
-        // Vanilla horizontal momentum is discarded; speed is entirely what the ramp says it is
+
+        // Vanilla horizontal momentum is discarded, the ramp decides the speed
         velX = 0;
         velZ = 0;
         velY = event.movement.y();
 
-        // The * 0.1 here is canceled by the * 10 in handleHorizontalSpeed()
+        // The * 0.1 cancels with the * 10 in handleHorizontalSpeed()
         forward = Vec3.directionFromRotation(0, mc.player.getYRot()).scale(0.1);
         right = Vec3.directionFromRotation(0, mc.player.getYRot() + 90).scale(0.1);
 
@@ -354,69 +373,14 @@ public class EFly extends Module {
         handleAcceleration();
         handleHorizontalSpeed();
 
-        // Overdrive extra ticks are horizontal-only: the vertical ramp must not advance in them
+        // Overdrive extra ticks are horizontal only
         if (!overdriveExtraTick) handleVerticalAcceleration();
         handleVerticalSpeed();
-
-        // No vertical movement at all in an Overdrive extra tick, so vertical speed per
-        // game tick is exactly what it would be with Overdrive off
         if (overdriveExtraTick) velY = 0;
 
-        if (noUnloadedChunks.get()) {
-            int chunkX = (int) ((mc.player.getX() + velX) / 16.0);
-            int chunkZ = (int) ((mc.player.getZ() + velZ) / 16.0);
-            if (mc.level.getChunkSource().hasChunk(chunkX, chunkZ)) {
-                ((IVec3) event.movement).meteor$set(velX, velY, velZ);
-            } else {
-                zeroAcceleration();
-                ((IVec3) event.movement).meteor$set(0.0, velY, 0.0);
-            }
-        } else {
-            ((IVec3) event.movement).meteor$set(velX, velY, velZ);
-        }
-
-        if (noCrash.get() && mc.player.isFallFlying()) {
-            Vec3 lookAheadPos = mc.player.position().add(mc.player.getDeltaMovement().normalize().scale(crashLookAhead.get()));
-            ClipContext clipContext = new ClipContext(
-                mc.player.position(),
-                new Vec3(lookAheadPos.x(),
-                    mc.player.getY(),
-                    lookAheadPos.z()),
-                ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, mc.player
-            );
-            BlockHitResult hitResult = mc.level.clip(clipContext);
-            if (hitResult != null && hitResult.getType() == Type.BLOCK) {
-                ((IVec3) event.movement).meteor$set(0.0, velY, 0.0);
-            }
-        }
-
-        if (autoHover.get() && mc.player.input.keyPresses.shift() && !Modules.get().get(Freecam.class).isActive() && mc.player.isFallFlying()) {
-            BlockState underState = mc.level.getBlockState(mc.player.blockPosition().below());
-            Block under = underState.getBlock();
-            BlockState under2State = mc.level.getBlockState(mc.player.blockPosition().below().below());
-            Block under2 = under2State.getBlock();
-
-            final boolean underCollidable = ((BlockBehaviourAccessor) under).meteor$isHasCollision() || !underState.getFluidState().isEmpty();
-            final boolean under2Collidable = ((BlockBehaviourAccessor) under2).meteor$isHasCollision() || !under2State.getFluidState().isEmpty();
-
-            if (!underCollidable && under2Collidable) {
-                ((IVec3) event.movement).meteor$set(event.movement.x, -0.1f, event.movement.z);
-
-                mc.player.setXRot(Mth.clamp(mc.player.getXRot(0), -50.f, 20.f)); // clamp between -50 and 20 (>= 30 will pop you off, but lag makes that threshold lower)
-            }
-
-            if (underCollidable) {
-                ((IVec3) event.movement).meteor$set(event.movement.x, -0.03f, event.movement.z);
-
-                mc.player.setXRot(Mth.clamp(mc.player.getXRot(0), -50.f, 20.f));
-
-                if (mc.player.position().y <= mc.player.blockPosition().below().getY() + 1.34f) {
-                    ((IVec3) event.movement).meteor$set(event.movement.x, 0, event.movement.z);
-                    mc.player.setShiftKeyDown(false);
-                }
-            }
-        }
+        applyMovement(event);
+        if (noCrash.get()) applyNoCrash(event);
+        if (autoHover.get()) applyAutoHover(event);
 
         lastGlidePos = mc.player.position();
         lastGlideIntendedSpeed = Math.hypot(velX, velZ);
@@ -424,6 +388,7 @@ public class EFly extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Post event) {
+        if (rubberbandCapTicksLeft > 0) rubberbandCapTicksLeft--;
         handleElytraReplace();
         runOverdrive();
     }
@@ -436,54 +401,96 @@ public class EFly extends Module {
             zeroAcceleration();
             return;
         }
-        // The correction goes through, but only costs RUBBERBAND_REWIND_TICKS worth of ramp
-        double keptSpeed = rewindSpeedFor(
-            currentHorizontalSpeed,
-            accelerationStep.get(),
-            accelerationPlateau.get(),
-            minimumHorizontalSpeed.get());
 
-        if (keptSpeed < currentHorizontalSpeed) {
-            currentHorizontalSpeed = keptSpeed;
-            atMaxSpeed = false;
-            accelerationDelayTicks = 0;
+        if (rubberbandSpeedCap.get()) updateRubberbandCap();
+        rewindRamp();
+    }
 
-            currentVerticalSpeed = rewindSpeedFor(
-                currentVerticalSpeed,
-                verticalAccelerationStep.get(),
-                verticalAccelerationPlateau.get(),
-                minimumVerticalSpeed.get()
-            );
-            atMaxVerticalSpeed = false;
-            verticalAccelerationDelayTicks = 0;
+    // Movement
+
+    // Writes the final movement, holding still if the next chunk isn't loaded
+    private void applyMovement(PlayerMoveEvent event) {
+        if (noUnloadedChunks.get()) {
+            int chunkX = Mth.floor(mc.player.getX() + velX) >> 4;
+            int chunkZ = Mth.floor(mc.player.getZ() + velZ) >> 4;
+            if (!mc.level.getChunkSource().hasChunk(chunkX, chunkZ)) {
+                zeroAcceleration();
+                ((IVec3) event.movement).meteor$set(0.0, velY, 0.0);
+                return;
+            }
+        }
+        ((IVec3) event.movement).meteor$set(velX, velY, velZ);
+    }
+
+    private void applyNoCrash(PlayerMoveEvent event) {
+        Vec3 lookAheadPos = mc.player.position().add(mc.player.getDeltaMovement().normalize().scale(crashLookAhead.get()));
+        ClipContext clipContext = new ClipContext(
+            mc.player.position(),
+            new Vec3(lookAheadPos.x(), mc.player.getY(), lookAheadPos.z()),
+            ClipContext.Block.COLLIDER,
+            ClipContext.Fluid.NONE,
+            mc.player
+        );
+
+        BlockHitResult hitResult = mc.level.clip(clipContext);
+        if (hitResult.getType() == Type.BLOCK) {
+            ((IVec3) event.movement).meteor$set(0.0, velY, 0.0);
         }
     }
 
-    // Horizontal acceleration
+    private void applyAutoHover(PlayerMoveEvent event) {
+        if (!mc.player.input.keyPresses.shift() || Modules.get().get(Freecam.class).isActive()) return;
 
+        BlockState underState = mc.level.getBlockState(mc.player.blockPosition().below());
+        BlockState under2State = mc.level.getBlockState(mc.player.blockPosition().below().below());
+        Block under = underState.getBlock();
+        Block under2 = under2State.getBlock();
+
+        boolean underCollidable = ((BlockBehaviourAccessor) under).meteor$isHasCollision() || !underState.getFluidState().isEmpty();
+        boolean under2Collidable = ((BlockBehaviourAccessor) under2).meteor$isHasCollision() || !under2State.getFluidState().isEmpty();
+
+        if (!underCollidable && under2Collidable) {
+            ((IVec3) event.movement).meteor$set(event.movement.x, -0.1f, event.movement.z);
+            // clamp between -50 and 20 (>= 30 will pop you off, but lag makes that threshold lower)
+            mc.player.setXRot(Mth.clamp(mc.player.getXRot(0), -50.f, 20.f));
+        }
+
+        if (underCollidable) {
+            ((IVec3) event.movement).meteor$set(event.movement.x, -0.03f, event.movement.z);
+            mc.player.setXRot(Mth.clamp(mc.player.getXRot(0), -50.f, 20.f));
+
+            if (mc.player.position().y <= mc.player.blockPosition().below().getY() + 1.34f) {
+                ((IVec3) event.movement).meteor$set(event.movement.x, 0, event.movement.z);
+                mc.player.setShiftKeyDown(false);
+            }
+        }
+    }
+
+    private void handleFallMultiplier() {
+        if (velY < 0) velY *= fallMultiplier.get();
+        else if (velY > 0) velY = 0;
+    }
+
+    // Horizontal ramp
     private void handleAcceleration() {
         if (noMovementKeyPressed()) {
-            // No movement key held: back to the start of the ramp. Nothing is remembered between releases
             resetHorizontalAcceleration();
             return;
         }
 
-        if (atMaxSpeed) return; // already at the top, nothing left to do
+        if (atMaxSpeed) return;
 
+        // Hold the current speed for a tick before ramping
         if (accelerationDelayTicks < ACCELERATION_DELAY_TICKS) {
-            // Still in the delay window: hold at the current speed, don't ramp yet
             accelerationDelayTicks++;
             return;
         }
 
-        // Gain per tick is steep at low speed and tapers toward zero as speed approaches the plateau.
-        // The real top speed is still maximum-horizontal-speed; the curve only shapes how you get there
-        double cap = maximumHorizontalSpeed.get();
         currentHorizontalSpeed = nextSpeedFor(
             currentHorizontalSpeed,
             accelerationStep.get(),
             accelerationPlateau.get(),
-            cap);
+            horizontalSpeedCap());
 
         if (currentHorizontalSpeed >= maximumHorizontalSpeed.get()) atMaxSpeed = true;
     }
@@ -504,6 +511,7 @@ public class EFly extends Module {
             velZ += right.z() * currentHorizontalSpeed * 10 * rightAmt;
         }
 
+        // Normalize diagonals
         if (forwardAmt != 0 && rightAmt != 0) {
             double diagonal = 1 / Math.sqrt(2);
             velX *= diagonal;
@@ -522,7 +530,6 @@ public class EFly extends Module {
 
         Vec3 now = player.position();
         double moved = Math.hypot(now.x() - lastGlidePos.x(), now.z() - lastGlidePos.z());
-        // Any real loss of speed counts (head-on or glancing), only float noise is ignored
         if (moved >= lastGlideIntendedSpeed - 1.0E-3) return;
 
         double kept = Math.max(minimumHorizontalSpeed.get(), moved);
@@ -531,8 +538,14 @@ public class EFly extends Module {
         accelerationDelayTicks = 0;
     }
 
-    // Vertical acceleration
+    // Normally the max speed, lowered while a rubberband cap is active
+    private double horizontalSpeedCap() {
+        double cap = maximumHorizontalSpeed.get();
+        if (rubberbandCapTicksLeft > 0) cap = Math.min(cap, rubberbandCapSpeed);
+        return cap;
+    }
 
+    // Vertical ramp
     /**
      * Mirrors handleAcceleration(). By default, this ramp only applies going downwards.
      */
@@ -545,8 +558,8 @@ public class EFly extends Module {
             return;
         }
 
+        // Upward doesn't ramp unless enabled
         if (movingUp && !accelerateUpward.get()) {
-            // Keep resetting so a later downward press starts fresh from the minimum
             resetVerticalAcceleration();
             return;
         }
@@ -558,8 +571,11 @@ public class EFly extends Module {
             return;
         }
 
-        currentVerticalSpeed = nextSpeedFor(currentVerticalSpeed, verticalAccelerationStep.get(),
-            verticalAccelerationPlateau.get(), maximumVerticalSpeed.get());
+        currentVerticalSpeed = nextSpeedFor(
+            currentVerticalSpeed,
+            verticalAccelerationStep.get(),
+            verticalAccelerationPlateau.get(),
+            maximumVerticalSpeed.get());
 
         if (currentVerticalSpeed >= maximumVerticalSpeed.get()) atMaxVerticalSpeed = true;
     }
@@ -569,13 +585,7 @@ public class EFly extends Module {
         else if (mc.options.keyShift.isDown()) velY -= 0.5 * currentVerticalSpeed;
     }
 
-    private void handleFallMultiplier() {
-        if (velY < 0) velY *= fallMultiplier.get();
-        else if (velY > 0) velY = 0;
-    }
-
-    // curve maths
-
+    // Curve maths
     /**
      * The gain for a single tick at currentSpeed: steep at low speed, tapering to zero as
      * currentSpeed approaches plateau. This is an exponential approach (a first-order lag):
@@ -600,14 +610,63 @@ public class EFly extends Module {
      */
     private static double rewindSpeedFor(double currentSpeed, double step, double plateau, double floor) {
         double speed = currentSpeed;
-        for (int i = 0; i < EFly.RUBBERBAND_REWIND_TICKS && speed > floor; i++) {
+        for (int i = 0; i < RUBBERBAND_REWIND_TICKS && speed > floor; i++) {
             speed = Math.max(floor, speed - curveGain(speed, step, plateau));
         }
         return speed;
     }
 
-    // Overdrive
+    // Rubberband
+    /**
+     * Starts the speed cap if rubber-bands keep happening right at the threshold speed
+     */
+    private void updateRubberbandCap() {
+        double speedBps = Math.hypot(mc.player.getDeltaMovement().x(), mc.player.getDeltaMovement().z()) * 20;
+        double thresholdBps = rubberbandSpeedCapThreshold.get();
+        double toleranceBps = thresholdBps * (RUBBERBAND_CAP_TOLERANCE_PERCENT / 100.0);
 
+        if (speedBps < thresholdBps || speedBps > thresholdBps + toleranceBps) return;
+
+        long now = System.nanoTime();
+        rubberbandQualifyingTimestamps.addLast(now);
+        while (!rubberbandQualifyingTimestamps.isEmpty()
+            && now - rubberbandQualifyingTimestamps.peekFirst() > RUBBERBAND_CAP_TRIGGER_WINDOW_NANOS) {
+            rubberbandQualifyingTimestamps.pollFirst();
+        }
+
+        if (rubberbandQualifyingTimestamps.size() >= RUBBERBAND_CAP_TRIGGER_COUNT) {
+            rubberbandCapTicksLeft = (int) Math.round(RUBBERBAND_CAP_DURATION_SECONDS * 20);
+            rubberbandCapSpeed = thresholdBps / 20;
+            rubberbandQualifyingTimestamps.clear();
+        }
+    }
+
+    /**
+     * A rubberband only costs a few ticks of ramp, not all of it
+     */
+    private void rewindRamp() {
+        double keptSpeed = rewindSpeedFor(
+            currentHorizontalSpeed,
+            accelerationStep.get(),
+            accelerationPlateau.get(),
+            minimumHorizontalSpeed.get());
+
+        if (keptSpeed >= currentHorizontalSpeed) return;
+
+        currentHorizontalSpeed = keptSpeed;
+        atMaxSpeed = false;
+        accelerationDelayTicks = 0;
+
+        currentVerticalSpeed = rewindSpeedFor(
+            currentVerticalSpeed,
+            verticalAccelerationStep.get(),
+            verticalAccelerationPlateau.get(),
+            minimumVerticalSpeed.get());
+        atMaxVerticalSpeed = false;
+        verticalAccelerationDelayTicks = 0;
+    }
+
+    // Overdrive
     /**
      * Runs extra player ticks inside one game tick. Each extra tick advances the ramp once, so the
      * roughly 250 tick climb is squeezed into a handful of game ticks.
@@ -615,30 +674,25 @@ public class EFly extends Module {
     private void runOverdrive() {
         updateOverdriveSpent(mc.player);
 
-        if (!overdrive.get()
-            || mc.isPaused()
-            || isHorizontalRampStalled(mc.player)) {
+        if (!overdrive.get() || mc.isPaused() || isHorizontalRampStalled(mc.player)) {
             overdriveCarry = 0;
             return;
         }
 
-        // This game tick already ran the player once; the multiplier says how many ticks in total
         overdriveCarry += OVERDRIVE_MULTIPLIER - 1.0;
         int extraTicks = (int) overdriveCarry;
         overdriveCarry -= extraTicks;
 
-        // Real-time speed budget: how far the player has gone this game tick must never pass top speed
-        double budget = maximumHorizontalSpeed.get();
+        // Distance moved this game tick must never pass the top speed
+        double budget = horizontalSpeedCap();
         double movedThisGameTick = lastGlideIntendedSpeed;
 
-        // Singleplayer: the integrated server kicks the player for sending a second position packet
-        // in one client tick, so extra ticks are flown client-side and send no packets of their own
+        // Singleplayer kicks for extra position packets in one tick, so send none there
         boolean skipExtraPackets = mc.hasSingleplayerServer();
 
         for (int i = 0; i < extraTicks; i++) {
             if (isHorizontalRampStalled(mc.player)) {
                 overdriveCarry = 0;
-                // The ramp topped out during the extra ticks: Overdrive has done all it can
                 if (currentHorizontalSpeed >= maximumHorizontalSpeed.get() * OVERDRIVE_OFF_FRACTION)
                     overdriveSpent = true;
                 break;
@@ -650,25 +704,23 @@ public class EFly extends Module {
                 break;
             }
 
-            // The world normally counts the player's ticks. oldPos is left alone on purpose, so the
-            // camera keeps smoothing across the whole distance flown this game tick
             double savedVelocityY = mc.player.getDeltaMovement().y();
             overdriveExtraTick = true;
-            try { // why is this inside a try catch?
+            try {
                 mc.player.tickCount++;
                 mc.player.tick();
-                // The position packet is sent from sendChanges(), which the game only calls once per
-                // game tick, so each extra tick has to send its own
+                // sendChanges() only runs once per game tick, so each extra tick sends its own
                 if (isOverdrivePacketSane(mc.player)) {
                     if (!skipExtraPackets) mc.player.sendChanges();
                 } else {
-                    // Invalid state: skip the packet and stop for this tick
                     overdriveCarry = 0;
                     break;
                 }
             } finally {
+                // Always cleared, otherwise vertical movement stays zeroed
                 overdriveExtraTick = false;
             }
+
             Vec3 after = mc.player.getDeltaMovement();
             mc.player.setDeltaMovement(after.x(), savedVelocityY, after.z());
             movedThisGameTick += lastGlideIntendedSpeed;
@@ -698,6 +750,7 @@ public class EFly extends Module {
         if (noMovementKeyPressed()) return true;
         if (overdriveSpent) return true;
         if (atMaxSpeed) return true;
+        if (rubberbandCapTicksLeft > 0) return true;
         if (accelerationDelayTicks < ACCELERATION_DELAY_TICKS) return true;
         return currentHorizontalSpeed >= maximumHorizontalSpeed.get() * OVERDRIVE_OFF_FRACTION;
     }
@@ -713,6 +766,7 @@ public class EFly extends Module {
             && Math.abs(x) < 3.0E7 && Math.abs(z) < 3.0E7 && Math.abs(y) < 2.0E7;
     }
 
+    // Utilities
     private void handleElytraReplace() {
         if (!replace.get()) return;
 
@@ -737,7 +791,7 @@ public class EFly extends Module {
                 incrementJumpTimer = true;
             }
 
-            if (jumpTimer >= 8) {
+            if (jumpTimer >= AUTO_TAKEOFF_TICKS) {
                 jumpTimer = 0;
                 incrementJumpTimer = false;
                 mc.player.setJumping(false);
@@ -750,7 +804,12 @@ public class EFly extends Module {
         lastJumpPressed = jumpPressed;
     }
 
-    // Resets
+    private boolean noMovementKeyPressed() {
+        boolean forward = mc.options.keyUp.isDown() != mc.options.keyDown.isDown();
+        boolean right = mc.options.keyRight.isDown() != mc.options.keyLeft.isDown();
+        return !forward && !right;
+    }
+
     private void zeroAcceleration() {
         resetHorizontalAcceleration();
         resetVerticalAcceleration();
@@ -768,19 +827,13 @@ public class EFly extends Module {
         currentVerticalSpeed = minimumVerticalSpeed.get();
     }
 
-    private boolean noMovementKeyPressed() {
-        boolean forward = mc.options.keyUp.isDown() != mc.options.keyDown.isDown();
-        boolean right = mc.options.keyRight.isDown() != mc.options.keyLeft.isDown();
-        return !forward && !right;
-    }
-
+    // Types and listeners
     public enum ChestSwapMode {
         Always,
         Never,
         WaitForGround
     }
 
-    // static listeners
     private class StaticInstaDropListener {
         @EventHandler
         private void onInstadropTick(TickEvent.Post event) {
