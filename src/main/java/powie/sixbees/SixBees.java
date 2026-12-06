@@ -50,7 +50,8 @@ public class SixBees extends MeteorAddon {
             // avoid getting addon scrapped as these are extra/dev modules
             List<Module> devModules = List.of(
                 new Debugger(),
-                new ExportMapId()
+                new ExportMapId(),
+                new TpTweaks()
             );
             devModules.forEach(Modules.get()::add);
         }
@@ -73,7 +74,6 @@ public class SixBees extends MeteorAddon {
         Modules.get().add(new ShowMapId());
         Modules.get().add(new SkipLobby());
         Modules.get().add(new StatsModule());
-        Modules.get().add(new TpTweaks());
         Modules.get().add(new VerificationLink());
 
         // Commands
