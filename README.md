@@ -21,7 +21,7 @@ Please give suggestions on [issues tab](https://github.com/Powie69/6Bees/issues)
 - **Anti bed trap**: Prevents you from interacting with any respawn blocks.
 - **Anti tinnitus**: Prevents ear strain and tinnitus during intense Crystal PvP.
 - **Anti Web**: Prevents you from walking into webs. (but not falling into them)
-- **Anti Login**: Runs /login command when you join 6b6t.
+- **Auto Login**: Runs /login command when you join 6b6t.
 - **Auto Whisper**: Automatically whispers a message to someone whenever they say a specified keyword.
 - **Base Macro**: Runs a macro when you enter and leave a base.
 - **Double Echest**: Automatically creates a double Ender chest when you place one.
@@ -31,7 +31,7 @@ Please give suggestions on [issues tab](https://github.com/Powie69/6Bees/issues)
 - **No Block Entities**: Disables rendering for specified block entities (e.g. chest, shulkers, etc). supports radius
 - **NSFW maparts blocker**: Blocks rendering of naughty maparts. This will reference a database.
 - **Show Map Id**: Will always show the map ID of maps in its tooltips.
-- **Skip Lobby*: Skips Lobby server and goes straight to main server
+- **Skip Lobby**: Skips Lobby server and goes straight to main server
 - **Stats**: Shows statistics of the player nearest to your crosshair
 - **Verification link**: Shows a button to open anti-bot verification link
 
