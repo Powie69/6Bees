@@ -29,6 +29,8 @@ import powie.sixbees.utils.BaseUtils;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static powie.sixbees.events.ChatListener.TPA_CANCEL_PATTERN;
+
 public class TpTweaks extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
     private final SettingGroup sgBase = settings.createGroup("While inside base");
@@ -49,8 +51,6 @@ public class TpTweaks extends Module {
     );
 
     // stupid 2 space inconsistency
-    // TPA_CANCEL_PATTERN has Duplicate in ChatListener
-    private static final Pattern TPA_CANCEL_PATTERN = Pattern.compile("^You cancelled the teleport to (.+)!$");
     private static final String NO_TP_TO_CANCEL_PATTERN = "There is no teleport to cancel!";
     private static final Pattern TPA_REQUEST_PATTERN = Pattern.compile("^(.+) wants to teleport to you\\.$");
 
@@ -158,7 +158,7 @@ public class TpTweaks extends Module {
         EVERYONE("Everyone"),
         NON_FRIENDS("Non Friends"),
         FRIENDS("Friends"),
-        NO_ONE("No one");
+        NO_ONE("No One");
 
         private final String label;
 

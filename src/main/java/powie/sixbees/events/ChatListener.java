@@ -26,7 +26,6 @@ import static powie.sixbees.hud.SixBeesStarscript.setTpFields;
 // The request from NCRKit timed out.
 // You have to wait 2m 42s to teleport again.
 
-//  Teleporting to spawn in 30s. Don't move and don't take damage.
 // Wait 27 seconds before requesting this player again.
 // ✦ You're now playing on worker-1, hosted on node-15 in us-east.
 
@@ -35,20 +34,22 @@ public class ChatListener {
     private static final Pattern OTHER_TO_YOU_PATTERN = pattern("^Request from (.+?) accepted\\. .+? arrives in (\\d+) seconds\\..*$");
     private static final Pattern HOME_TELEPORT_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\. \\[Cancel]$");
     private static final Pattern HOTSPOT_TELEPORT_PATTERN = pattern("^Teleporting you to hotspot of (.+?) in (\\d+) seconds\\. \\[Cancel]$");
-    private static final Pattern TPA_CANCEL_PATTERN = pattern("^You cancelled the teleport to (.+)!$");
+    private static final Pattern SPAWN_TELEPORT_PATTERN = pattern("^Teleporting to (.+?) in (\\d+)s\\..*$");
+    public static final Pattern TPA_CANCEL_PATTERN = pattern("^You cancelled the teleport to (.+)!$");
 
     private static final List<TeleportHandler> HANDLERS = List.of(
         new TeleportHandler(YOU_TO_OTHER_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
         new TeleportHandler(OTHER_TO_YOU_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
         new TeleportHandler(HOME_TELEPORT_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
         new TeleportHandler(HOTSPOT_TELEPORT_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
+        new TeleportHandler(SPAWN_TELEPORT_PATTERN, m -> setTpFields(Integer.parseInt(m.group(2)), m.group(1))),
 
         // cancels / failures (fuck these inconsistencies)
         clearOn(TPA_CANCEL_PATTERN),
         clearOn("^Teleport failed.*$"),
         clearOn("^Your pending teleport has been cancelled\\.$"),
         clearOn("^Successfully cancelled your pending teleport request to:.*$"),
-        clearOn("^You crouched, so the teleport was cancelled..*$"),
+        clearOn("^You crouched, so the teleport was cancelled\\..*$"),
         clearOn("^You have no pending teleport requests to cancel!$")
     );
 

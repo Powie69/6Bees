@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: Draft user-facing GitHub release notes for a tag and produce a release checklist. Read-only, outputs text to chat, never modifies files. Use when the user asks for release notes, changelog entries, or is preparing a release.
+description: Draft user-facing GitHub release notes for a tag and produce a release checklist. Use when the user asks for release notes, changelog entries, or is preparing a release.
 ---
 
 # Release notes and release checklist
@@ -39,9 +39,10 @@ and never edit files.
 For Minecraft version: <mc version>
 
 ### Changes
-* <one-line bullet per user-visible change>
+- <one-line bullet per user-visible change>
 ```
 
+- Keep it simple enough for any Minecrafter to understand.
 - One bullet per change. No bold, no headers beyond `### Changes`.
 - Lead with what changed. `Added`, `Fixed`, and `Changed` are the usual prefixes but not required. Use whatever reads
   naturally.

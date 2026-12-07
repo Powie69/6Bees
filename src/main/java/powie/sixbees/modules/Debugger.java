@@ -13,6 +13,9 @@ import meteordevelopment.meteorclient.events.render.*;
 import meteordevelopment.meteorclient.events.world.*;
 import meteordevelopment.meteorclient.renderer.Renderer3D;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.waypoints.Waypoint;
+import meteordevelopment.meteorclient.systems.waypoints.events.WaypointAddedEvent;
+import meteordevelopment.meteorclient.systems.waypoints.events.WaypointRemovedEvent;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.CameraType;
@@ -62,16 +65,9 @@ import java.net.InetSocketAddress;
 import java.util.Iterator;
 import java.util.List;
 
-/**
- * Debugger: one {@code @EventHandler} per Meteor event (Meteor Client 26.3-SNAPSHOT).
- * Every public field of the event is copied into a local so it can be inspected / breakpointed.
- */
 public class Debugger extends Module {
     public Debugger() {
-        super(
-            SixBees.CATEGORY,
-            "debugger",
-            "Meant to be used in debuggers. Handles every Meteor event so you can set breakpoints in the handlers.");
+        super(SixBees.CATEGORY, "debugger", "Handles every Meteor event so you can set breakpoints in the handlers.");
     }
 
     // entity/player
@@ -509,5 +505,16 @@ public class Debugger extends Module {
     @EventHandler
     private void onTickPost(TickEvent.Post event) {
         // no fields
+    }
+
+    // systems/waypoints
+    @EventHandler
+    private void onAddedWaypoint(WaypointAddedEvent event) {
+        Waypoint waypoint = event.waypoint();
+    }
+
+    @EventHandler
+    private void onRemovedWaypoint(WaypointRemovedEvent event) {
+        Waypoint waypoint = event.waypoint();
     }
 }
