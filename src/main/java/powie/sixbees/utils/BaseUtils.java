@@ -27,12 +27,12 @@ public class BaseUtils {
         if (bases.isEmpty()) return "";
 
         for (Base base : bases.values()) {
-            BlockPos scaledPos = convertCoords(mc.player.blockPosition(), getDimension(), base.dimension);
+            BlockPos scaledPos = convertCoords(mc.player.blockPosition(), getDimension(), base.dimension());
             if (scaledPos == null) continue;
 
-            long dx = scaledPos.getX() - base.coords.getX();
-            long dz = scaledPos.getZ() - base.coords.getZ();
-            if (dx * dx + dz * dz <= (long) base.radius * base.radius) return base.name;
+            long dx = scaledPos.getX() - base.coords().getX();
+            long dz = scaledPos.getZ() - base.coords().getZ();
+            if (dx * dx + dz * dz <= (long) base.radius() * base.radius()) return base.name();
         }
         return "";
     }
@@ -67,17 +67,6 @@ public class BaseUtils {
         return bases;
     }
 
-    public static class Base {
-        public String name;
-        public BlockPos coords;
-        public int radius;
-        public Dimension dimension;
-
-        public Base(String name, BlockPos coords, int radius, Dimension dimension) {
-            this.name = name;
-            this.coords = coords;
-            this.radius = radius;
-            this.dimension = dimension;
-        }
+    public record Base(String name, BlockPos coords, int radius, Dimension dimension) {
     }
 }

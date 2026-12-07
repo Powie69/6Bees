@@ -80,12 +80,12 @@ public class BaseTab extends Tab {
             }
 
             bases.entrySet().stream()
-                .sorted(Comparator.comparing(v -> v.getValue().name))
+                .sorted(Comparator.comparing(v -> v.getValue().name()))
                 .forEach(entry -> {
                     String BaseKey = entry.getKey();
                     Base baseValue = entry.getValue();
 
-                    table.add(theme.label(baseValue.name));
+                    table.add(theme.label(baseValue.name()));
 
                     WButton edit = table.add(theme.button(GuiRenderer.EDIT)).expandCellX().right().widget();
                     edit.action = () -> mc.gui.setScreen(new AddBaseScreen(baseValue, BaseKey, this));
@@ -125,7 +125,7 @@ public class BaseTab extends Tab {
          * for editing existing bases
          */
         public AddBaseScreen(@NotNull Base base, @NotNull String baseId, BaseTabScreen parentWindow) {
-            super(GuiThemes.get(), "Edit \"" + base.name + "\"");
+            super(GuiThemes.get(), "Edit \"" + base.name() + "\"");
             isEdit = true;
             this.base = base;
             this.baseId = baseId;
@@ -135,10 +135,10 @@ public class BaseTab extends Tab {
         @Override
         public void initWidgets() {
             if (isEdit) {
-                settings.name.set(base.name);
-                settings.coords.set(base.coords);
-                settings.radius.set(base.radius);
-                settings.dimension.set(base.dimension);
+                settings.name.set(base.name());
+                settings.coords.set(base.coords());
+                settings.radius.set(base.radius());
+                settings.dimension.set(base.dimension());
             } else if (mc.player != null) {
                 settings.coords.set(BlockPos.containing(mc.player.position()));
                 settings.dimension.set(PlayerUtils.getDimension());

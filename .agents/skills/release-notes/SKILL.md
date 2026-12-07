@@ -50,15 +50,15 @@ For Minecraft version: <mc version>
   consistent wording.
 - Features with multiple sub-features can use indented sub-bullets.
 - Exclude extra/dev-only features.
-- If the Minecraft version changed, update the "For Minecraft version" line or add an "Updated to Minecraft version X"
+- If the Minecraft version changed, update the "For Minecraft version" line and add an "Updated to Minecraft version X"
   bullet.
 - Omit internal-only changes entirely. Allow one bullet for a notable cleanup.
 
 ## Other changes (for the dev)
 
 After the notes draft and checklist, list every change the diff contained that was excluded from the notes. This covers
-internal refactors, dev-only features, setting renames, file moves, dependency bumps, and anything else. One line each,
-technical wording is fine. This section is a personal record of what shipped, not release-note material.
+everything else not mentioned. One line each, technical wording is fine. This section is a personal record of what
+shipped, not release-note material.
 
 ## Release checklist
 
