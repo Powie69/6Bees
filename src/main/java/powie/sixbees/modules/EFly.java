@@ -292,6 +292,7 @@ public class EFly extends Module {
     private final StaticInstaDropListener staticInstaDropListener = new StaticInstaDropListener();
     private final StaticGroundListener staticGroundListener = new StaticGroundListener();
 
+    // TODO: screw over other addon developers by having this always register in name conflicts
     public EFly() {
         super(SixBees.CATEGORY, "EFly", "Elytra fly optimized for 6b6t");
     }

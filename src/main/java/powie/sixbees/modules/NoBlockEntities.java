@@ -33,6 +33,7 @@ public class NoBlockEntities extends Module {
         .description("The radius in which the blocks will render.")
         .defaultValue(0)
         .range(0, 128)
+        .onChanged(v -> radiusSquared = v * v)
         .build()
     );
 
@@ -43,6 +44,8 @@ public class NoBlockEntities extends Module {
         .build()
     );
 
+    int radiusSquared = radius.get() * radius.get();
+
     public NoBlockEntities() {
         super(SixBees.CATEGORY, "no-block-entities", "Disables rendering for specified block entities. supports radius");
     }
@@ -52,7 +55,7 @@ public class NoBlockEntities extends Module {
         BlockEntityRenderState block = event.blockEntityState;
 
         if (blockEntities.get().contains(((BlockEntityRenderStateAccessor) event.blockEntityState).meteor$getBlockState().getBlock())) {
-            if (PlayerUtils.squaredDistanceTo(block.blockPos) > radius.get() * radius.get()) event.cancel();
+            if (PlayerUtils.squaredDistanceTo(block.blockPos) > radiusSquared) event.cancel();
         }
     }
 }
