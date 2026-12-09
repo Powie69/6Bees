@@ -28,7 +28,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import powie.sixbees.SixBees;
 import powie.sixbees.events.SendCommandEvent;
-import powie.sixbees.tabs.BaseTab;
+import powie.sixbees.gui.BaseTab;
 import powie.sixbees.utils.BaseUtils;
 
 public class AntiBaseLeak extends Module {

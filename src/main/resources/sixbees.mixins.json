@@ -5,7 +5,9 @@
   "client": [
     "ClientPacketListenerMixin",
     "DisconnectedScreenMixin",
+    "GuiThemeMixin",
     "MapRendererMixin",
+    "MeteorGuiThemeMixin",
     "ServerboundCustomPayloadPacket",
     "TextDisplayAccessor"
   ],

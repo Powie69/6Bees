@@ -13,6 +13,8 @@ import com.mojang.logging.LogUtils;
 import meteordevelopment.meteorclient.addons.GithubRepo;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.commands.Commands;
+import meteordevelopment.meteorclient.gui.GuiTheme;
+import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.gui.tabs.Tabs;
 import meteordevelopment.meteorclient.systems.hud.Hud;
 import meteordevelopment.meteorclient.systems.hud.HudGroup;
@@ -27,7 +29,8 @@ import powie.sixbees.events.ChatListener;
 import powie.sixbees.hud.SixBeesStarscript;
 import powie.sixbees.hud.TextPresets;
 import powie.sixbees.modules.*;
-import powie.sixbees.tabs.BaseTab;
+import powie.sixbees.gui.BaseTab;
+import powie.sixbees.themes.SixBeesTheme;
 
 import java.util.List;
 
@@ -88,6 +91,9 @@ public class SixBees extends MeteorAddon {
 
         // Tabs
         Tabs.add(new BaseTab());
+
+        // Themes
+        GuiThemes.add(new SixBeesTheme());
 
         // Event listeners
         new ChatListener();

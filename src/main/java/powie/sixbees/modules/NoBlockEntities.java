@@ -54,7 +54,7 @@ public class NoBlockEntities extends Module {
     private void onRenderBlockEntity(RenderBlockEntityEvent event) {
         BlockEntityRenderState block = event.blockEntityState;
 
-        if (blockEntities.get().contains(((BlockEntityRenderStateAccessor) event.blockEntityState).meteor$getBlockState().getBlock())) {
+        if (blockEntities.get().contains(((BlockEntityRenderStateAccessor) block).meteor$getBlockState().getBlock())) {
             if (PlayerUtils.squaredDistanceTo(block.blockPos) > radiusSquared) event.cancel();
         }
     }

@@ -1,0 +1,25 @@
+package powie.sixbees.mixin;
+
+import meteordevelopment.meteorclient.gui.GuiTheme;
+import meteordevelopment.meteorclient.utils.misc.ISerializable;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import powie.sixbees.themes.RecolorGuiTheme;
+
+@Mixin(value = GuiTheme.class, remap = false)
+public abstract class GuiThemeMixin implements ISerializable<GuiTheme> {
+    @Shadow
+    @Final
+    @Mutable
+    public String name;
+
+    @Redirect(method = "<init>", at = @At(value = "FIELD", target = "Lmeteordevelopment/meteorclient/gui/GuiTheme;name:Ljava/lang/String;"))
+    private void rename(GuiTheme instance, String value) {
+        if (instance instanceof RecolorGuiTheme theme) name = theme.getName();
+        else name = value;
+    }
+}

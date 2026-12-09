@@ -13,7 +13,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
 import meteordevelopment.meteorclient.utils.Utils;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import powie.sixbees.tabs.BaseTab.AddBaseScreen;
+import powie.sixbees.gui.BaseTab.AddBaseScreen;
 
 public class AddBase extends Command {
     public AddBase() {
