@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ClientPacketListenerMixin",
+    "ConfigMixin",
     "DisconnectedScreenMixin",
     "MapRendererMixin",
     "ServerboundCustomPayloadPacket",

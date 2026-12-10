@@ -85,9 +85,10 @@ public class TpTweaks extends Module {
     /**
      * SendCommandEvent not used here for what I assume to be race condition issues.<br>
      * If y'all know why SendCommandEvent doesn't work please let me know.<br><br>
-     *
+     * <p>
      * also there's still some desync issues (tpa getting canceled after tpa'ing to correct player)
      * hopefully this fixes it
+     *
      * @author Powie69
      */
     @EventHandler

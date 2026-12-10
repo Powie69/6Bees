@@ -17,8 +17,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.NotNull;
+import powie.sixbees.gui.PlayerStatsScreen;
 import powie.sixbees.modules.StatsModule;
-import powie.sixbees.screens.PlayerStatsScreen;
 
 import java.time.Duration;
 import java.time.LocalDate;

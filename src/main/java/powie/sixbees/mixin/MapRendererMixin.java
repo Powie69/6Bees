@@ -31,7 +31,8 @@ public abstract class MapRendererMixin {
         NsfwBlock nsfwBlockModule = Modules.get().get(NsfwBlock.class);
         if (nsfwBlockModule == null || !nsfwBlockModule.isActive()) return;
         if (!NsfwBlock.NSFW_MAPS.get().contains(mapId.id())) return;
-        if (!nsfwBlockModule.replace.get()) mapRenderState.texture = Identifier.fromNamespaceAndPath("sixbees", "transparent.png");
+        if (!nsfwBlockModule.replace.get())
+            mapRenderState.texture = Identifier.fromNamespaceAndPath("sixbees", "transparent.png");
         else mapRenderState.texture = Identifier.fromNamespaceAndPath("sixbees", "icon.png");
     }
 }

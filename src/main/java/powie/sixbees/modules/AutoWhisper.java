@@ -70,11 +70,11 @@ public class AutoWhisper extends Module {
     );
 
     private final Setting<List<String>> messageToSend = sgMessageToSend.add(new StringListSetting.Builder()
-        .name("message")
-        .description("The list of possible messages to whisper. (randomly selected)")
-        .defaultValue(List.of("Get kits at discord.gg/link"))
+            .name("message")
+            .description("The list of possible messages to whisper. (randomly selected)")
+            .defaultValue(List.of("Get kits at discord.gg/link"))
 //        .onChanged(_ -> validateMessageToSend())
-        .build()
+            .build()
     );
 
     private final Setting<List<String>> ignoredPlayers = sgIgnoredPlayers.add(new StringListSetting.Builder()

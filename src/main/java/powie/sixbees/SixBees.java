@@ -22,12 +22,15 @@ import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.PostInit;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
-import powie.sixbees.commands.*;
+import powie.sixbees.commands.AddBase;
+import powie.sixbees.commands.GetMapId;
+import powie.sixbees.commands.Seedmap;
+import powie.sixbees.commands.StatsCommand;
 import powie.sixbees.events.ChatListener;
+import powie.sixbees.gui.BaseTab;
 import powie.sixbees.hud.SixBeesStarscript;
 import powie.sixbees.hud.TextPresets;
 import powie.sixbees.modules.*;
-import powie.sixbees.tabs.BaseTab;
 
 import java.util.List;
 
@@ -91,6 +94,7 @@ public class SixBees extends MeteorAddon {
 
         // Event listeners
         new ChatListener();
+
     }
 
     @PostInit

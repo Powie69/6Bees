@@ -52,6 +52,7 @@ public class ExportMapId extends Module {
 
     /**
      * I use this to add a LOT of map IDs for <a href="https://github.com/Powie69/6bees-data">6bees-data</a>
+     *
      * @author Powie
      */
     public ExportMapId() {

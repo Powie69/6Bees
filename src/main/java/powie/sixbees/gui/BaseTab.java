@@ -7,7 +7,7 @@
  * Derivative works must remain under the same license.
  */
 
-package powie.sixbees.tabs;
+package powie.sixbees.gui;
 
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.GuiThemes;

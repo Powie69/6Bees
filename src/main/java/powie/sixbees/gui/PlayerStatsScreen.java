@@ -7,7 +7,7 @@
  * Derivative works must remain under the same license.
  */
 
-package powie.sixbees.screens;
+package powie.sixbees.gui;
 
 import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.gui.WindowScreen;

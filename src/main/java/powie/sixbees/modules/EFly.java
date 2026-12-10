@@ -45,6 +45,7 @@ import java.util.ArrayDeque;
 
 /**
  * Acceleration logic is derived from Volytra fly (CC0-1.0) authored by Volizray
+ *
  * @see <a href="https://en.wikipedia.org/wiki/Exponential_smoothing">Exponential Smoothing</a>
  * @see <a href="https://github.com/Volizray/VolytraFly-Addon">Volytra fly addon</a>
  */
@@ -545,6 +546,7 @@ public class EFly extends Module {
     }
 
     // Vertical ramp
+
     /**
      * Mirrors handleAcceleration(). By default, this ramp only applies going downwards.
      */
@@ -585,6 +587,7 @@ public class EFly extends Module {
     }
 
     // Curve maths
+
     /**
      * The gain for a single tick at currentSpeed: steep at low speed, tapering to zero as
      * currentSpeed approaches plateau. This is an exponential approach (a first-order lag):
@@ -616,6 +619,7 @@ public class EFly extends Module {
     }
 
     // Rubberband
+
     /**
      * Starts the speed cap if rubber-bands keep happening right at the threshold speed
      */
@@ -666,6 +670,7 @@ public class EFly extends Module {
     }
 
     // Overdrive
+
     /**
      * Runs extra player ticks inside one game tick. Each extra tick advances the ramp once, so the
      * roughly 250 tick climb is squeezed into a handful of game ticks.
