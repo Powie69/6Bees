@@ -12,10 +12,14 @@ package powie.sixbees.modules;
 import meteordevelopment.meteorclient.events.game.ReceiveMessageEvent;
 import meteordevelopment.meteorclient.events.render.RenderBossBarEvent;
 import meteordevelopment.meteorclient.settings.BoolSetting;
+import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import powie.sixbees.SixBees;
 
 import java.util.ArrayList;
@@ -23,11 +27,12 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import static powie.sixbees.utils.Checks.is6B6T;
+import static powie.sixbees.utils.Checks.isDevEnvOrHasExtraArgs;
 
 public class AdBlock extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
-    private final BoolSetting filterChat = sgGeneral.add(new BoolSetting.Builder()
+    private final Setting<Boolean> filterChat = sgGeneral.add(new BoolSetting.Builder()
         .name("chat")
         .description("Blocks server announcements")
         .defaultValue(true)
@@ -35,7 +40,7 @@ public class AdBlock extends Module {
         .build()
     );
 
-    private final BoolSetting discordLinks = sgGeneral.add(new BoolSetting.Builder()
+    private final Setting<Boolean> discordLinks = sgGeneral.add(new BoolSetting.Builder()
         .name("discord-links")
         .description("Blocks discord links sent by players")
         .defaultValue(true)
@@ -43,7 +48,7 @@ public class AdBlock extends Module {
         .build()
     );
 
-    private final BoolSetting filterWithers = sgGeneral.add(new BoolSetting.Builder()
+    private final Setting<Boolean> filterWithers = sgGeneral.add(new BoolSetting.Builder()
         .name("wither-bars")
         .description("Hides wither bars. Except for hotspots")
         .defaultValue(true)
@@ -51,19 +56,30 @@ public class AdBlock extends Module {
         .build()
     );
 
+    private Setting<Boolean> debugFilterChat;
+
     /**
      * @see <a href="https://regex101.com/r/QNPk9U/1">Source</a>
      */
     private final Pattern discordLinkPattern = Pattern.compile("(https://)?(www\\.)?(((discord(app)?)?\\.com/invite)|((discord(app)?)?\\.gg))/(?<invite>.+)");
     private final List<String> startsWithRules = List.of(
         "Please add your email ",
-        "▬▬▬▬▬▬▬▬▬▬ 6b6t »"
+        "▬▬▬▬▬▬▬▬▬▬ 6b6t »",
+        "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ 6b6t »"
     );
 
     // TODO: setting for blocking GitHub links maybe
     // TODO: custom widget for showing blocked stats
     public AdBlock() {
         super(SixBees.CATEGORY, "ad-block", "Blocks ads in various mediums");
+        if (isDevEnvOrHasExtraArgs()) {
+            debugFilterChat = sgGeneral.add(new BoolSetting.Builder()
+                .name("debug-filter-chat")
+                .description("shows blocked server messages")
+                .defaultValue(false)
+                .build()
+            );
+        }
     }
 
     @Override
@@ -79,10 +95,17 @@ public class AdBlock extends Module {
 
         if (filterChat.get()) {
             for (String rule : startsWithRules) {
-                if (message.startsWith(rule)) {
-                    event.cancel();
-                    return;
-                }
+                if (!message.startsWith(rule)) continue;
+                event.cancel();
+
+                if (!isDevEnvOrHasExtraArgs() || !debugFilterChat.get()) return;
+                MutableComponent infoText = Component.literal(
+                    "Blocked server message rule #" + (startsWithRules.indexOf(rule) + 1)
+                ).withStyle(style -> style.withHoverEvent(
+                    new HoverEvent.ShowText(Component.literal(message))
+                ));
+                info(infoText);
+                return;
             }
         }
 
