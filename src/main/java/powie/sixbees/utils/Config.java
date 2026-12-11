@@ -9,11 +9,12 @@
 
 package powie.sixbees.utils;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonParseException;
+import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
 import powie.sixbees.modules.NsfwBlock;
+import powie.sixbees.modules.TreeWaypoints;
 import powie.sixbees.utils.BaseUtils.Base;
 
 import java.io.IOException;
@@ -27,23 +28,23 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static powie.sixbees.SixBees.LOG;
 
+// Warning: slop
 public class Config {
     private static final Gson GSON = new Gson();
     // @formatter:off
     private static final Type MAPS_TYPE = new TypeToken<HashSet<Integer>>() {}.getType();
     private static final Type BASES_TYPE = new TypeToken<HashMap<String, Base>>() {}.getType();
+    private static final Type TREES_TYPE = new TypeToken<List<TreeWaypoints.Tree>>() {}.getType();
     // @formatter:on
     private static final Path CONFIG_FOLDER = FabricLoader.getInstance().getGameDir().resolve("6bees");
     private static final Path BASES_FILE = CONFIG_FOLDER.resolve("bases");
     private static final Path MAPS_FILE = CONFIG_FOLDER.resolve("maps");
-    private static final Set<Path> CONFIG_FILES = Set.of(BASES_FILE, MAPS_FILE);
+    private static final Path TREES_FILE = CONFIG_FOLDER.resolve("trees");
+    private static final Set<Path> CONFIG_FILES = Set.of(BASES_FILE, MAPS_FILE, TREES_FILE);
 
     private static volatile Map<String, Base> cachedBases;
 
@@ -60,6 +61,7 @@ public class Config {
             createIfAbsent(file);
         }
         fetchMaps();
+        fetchTrees();
     }
 
     private static void createIfAbsent(Path file) {
@@ -177,5 +179,84 @@ public class Config {
             cachedBases = null;
         }
     }
-}
 
+    // Trees
+
+    public static List<TreeWaypoints.Tree> readTrees() {
+        if (!Files.exists(TREES_FILE)) return List.of();
+
+        try {
+            String content = Files.readString(TREES_FILE).trim();
+            if (content.isEmpty()) return List.of();
+
+            List<TreeWaypoints.Tree> result = GSON.fromJson(content, TREES_TYPE);
+            return result != null ? result : List.of();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read trees config", e);
+        } catch (JsonParseException e) {
+            LOG.error("Failed to parse trees config", e);
+            return List.of();
+        }
+    }
+
+    private static void fetchTrees() {
+        HttpClient.newHttpClient().sendAsync(
+                HttpRequest.newBuilder()
+                    .uri(URI.create("https://map.argus.tools/data/xmas-trees.json"))
+                    .timeout(Duration.ofSeconds(60))
+                    .GET()
+                    .build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+            .thenAccept(res -> {
+                if (res.statusCode() >= 400) {
+                    LOG.warn("Trees request failed: HTTP {}", res.statusCode());
+                    return;
+                }
+
+                String data = res.body().trim();
+                if (data.isEmpty()) {
+                    LOG.error("Response body is empty");
+                    return;
+                }
+
+                List<TreeWaypoints.Tree> result = parseTrees(data);
+                if (result.isEmpty()) {
+                    LOG.error("Failed to parse trees");
+                    return;
+                }
+
+                try {
+                    Files.writeString(TREES_FILE, GSON.toJson(result, TREES_TYPE));
+                    TreeWaypoints.TREES.set(result);
+                    LOG.info("Trees config updated");
+                } catch (IOException e) {
+                    LOG.warn("Failed to write trees file", e);
+                }
+            })
+            .exceptionally(e -> {
+                Throwable cause = e.getCause();
+
+                switch (cause) {
+                    case HttpTimeoutException _ -> LOG.warn("Trees request timed out");
+                    case JsonParseException _ -> LOG.error("Invalid JSON in trees data", cause);
+                    case IOException _ -> LOG.warn("Failed to fetch trees (no internet or IO issue)", cause);
+                    case null, default -> LOG.warn("Unexpected error fetching trees", cause);
+                }
+
+                return null;
+            });
+    }
+
+    private static List<TreeWaypoints.Tree> parseTrees(String json) {
+        List<TreeWaypoints.Tree> result = new ArrayList<>();
+
+        for (JsonElement element : JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("trees")) {
+            JsonObject o = element.getAsJsonObject();
+            BlockPos pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
+            result.add(new TreeWaypoints.Tree(o.get("n").getAsInt(), pos));
+        }
+
+        return result;
+    }
+}

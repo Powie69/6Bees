@@ -77,6 +77,7 @@ public class SixBees extends MeteorAddon {
         Modules.get().add(new ShowMapId());
         Modules.get().add(new SkipLobby());
         Modules.get().add(new StatsModule());
+        Modules.get().add(new TreeWaypoints());
         Modules.get().add(new VerificationLink());
 
         // Commands
