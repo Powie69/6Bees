@@ -33,6 +33,7 @@ Please give suggestions on [issues tab](https://github.com/Powie69/6Bees/issues)
 - **Show Map Id**: Will always show the map ID of maps in its tooltips.
 - **Skip Lobby**: Skips Lobby server and goes straight to main server
 - **Stats**: Shows statistics of the player nearest to your crosshair
+- **Tree Waypoints**: Shows waypoints for all known Christmas tree locations.
 - **Verification link**: Shows a button to open anti-bot verification link
 
 ### HUD
