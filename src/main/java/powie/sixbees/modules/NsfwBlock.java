@@ -18,6 +18,7 @@ import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import net.minecraft.resources.Identifier;
 import powie.sixbees.SixBees;
 
 import java.net.URI;
@@ -30,7 +31,7 @@ import static powie.sixbees.utils.Config.readMaps;
 public class NsfwBlock extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
-    public final Setting<Boolean> replace = sgGeneral.add(new BoolSetting.Builder()
+    private final Setting<Boolean> replace = sgGeneral.add(new BoolSetting.Builder()
         .name("replace-with-6bees-logo")
         .description("Replaces the NSFW map art with 6bees logo")
         .defaultValue(true)
@@ -38,6 +39,9 @@ public class NsfwBlock extends Module {
     );
 
     private Setting<Boolean> debugInfo;
+
+    private final Identifier TRANSPARENT_TEXTURE = Identifier.fromNamespaceAndPath("sixbees", "transparent.png");
+    private final Identifier ICON_TEXTURE = Identifier.fromNamespaceAndPath("sixbees", "icon.png");
 
     public NsfwBlock() {
         super(SixBees.CATEGORY, "nsfw-blocker", "Blocks rendering of NSFW map arts");
@@ -71,5 +75,9 @@ public class NsfwBlock extends Module {
     @Override
     public void onActivate() {
         if (isDevEnvOrHasExtraArgs() && debugInfo.get()) info(NSFW_MAPS.toString());
+    }
+
+    public Identifier getMapTexture() {
+        return replace.get() ? ICON_TEXTURE : TRANSPARENT_TEXTURE;
     }
 }
