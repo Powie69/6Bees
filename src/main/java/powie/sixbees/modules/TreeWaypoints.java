@@ -60,9 +60,9 @@ public class TreeWaypoints extends Module {
     private final Setting<Integer> renderDistance = sgGeneral.add(new IntSetting.Builder()
         .name("max-visible-distance")
         .description("Maximum distance in blocks at which tree waypoints are rendered.")
-        .defaultValue(20_000)
+        .defaultValue(30_000)
         .min(1)
-            .noSlider()
+        .noSlider()
         .build()
     );
 
@@ -86,7 +86,7 @@ public class TreeWaypoints extends Module {
     public static final AtomicReference<List<Tree>> TREES = new AtomicReference<>(readTrees());
 
     public TreeWaypoints() {
-        super(SixBees.CATEGORY, "Tree-waypoints", "Shows waypoints for all known Christmas tree locations.");
+        super(SixBees.CATEGORY, "tree-waypoints", "Shows waypoints for all known Christmas tree locations.");
     }
 
     @EventHandler
@@ -94,11 +94,11 @@ public class TreeWaypoints extends Module {
         TextRenderer text = TextRenderer.get();
         Vector3d center = new Vector3d(mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0, 0);
         int textRenderDist = textRenderDistance.get();
+        Dimension playerDim = getDimension();
+        AbstractTexture icon = mc.getTextureManager().getTexture(TREE_ICON);
 
         for (Tree tree : TREES.get()) {
             BlockPos p = tree.pos();
-
-            Dimension playerDim = getDimension();
 
             if (playerDim == Dimension.Nether) {
                 p = new BlockPos(Math.floorDiv(p.getX(), 8), p.getY(), Math.floorDiv(p.getZ(), 8));
@@ -108,11 +108,9 @@ public class TreeWaypoints extends Module {
             Vector3d pos = new Vector3d(p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5);
             double dist = distanceToCamera(pos.x, pos.y, pos.z);
             if (dist > renderDistance.get()) continue;
-
             if (!NametagUtils.to2D(pos, 1.4)) continue;
 
             NametagUtils.begin(pos, event.graphics);
-            AbstractTexture icon = mc.getTextureManager().getTexture(TREE_ICON);
             Renderer2D.TEXTURE.begin();
             Renderer2D.TEXTURE.texQuad(-16, -16, 32, 32, iconColor.get());
             Renderer2D.TEXTURE.render(icon.getTextureView(), icon.getSampler());

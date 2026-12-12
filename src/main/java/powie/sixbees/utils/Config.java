@@ -18,12 +18,14 @@ import powie.sixbees.modules.TreeWaypoints;
 import powie.sixbees.utils.BaseUtils.Base;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,8 +48,10 @@ public class Config {
     private static final Path TREES_FILE = CONFIG_FOLDER.resolve("trees");
     private static final Set<Path> CONFIG_FILES = Set.of(BASES_FILE, MAPS_FILE, TREES_FILE);
 
-    private static volatile Map<String, Base> cachedBases;
+    private static final long MAX_TREES_BYTES = 256L * 1024;  // 256 KB
+    private static final int MAX_TREES = 10_000;
 
+    private static volatile Map<String, Base> cachedBases;
     public static boolean isFirstTimeUsing;
 
     public static void initializeConfig() {
@@ -203,10 +207,10 @@ public class Config {
         HttpClient.newHttpClient().sendAsync(
                 HttpRequest.newBuilder()
                     .uri(URI.create("https://map.argus.tools/data/xmas-trees.json"))
-                    .timeout(Duration.ofSeconds(60))
+                    .timeout(Duration.ofSeconds(10))
                     .GET()
                     .build(),
-                HttpResponse.BodyHandlers.ofString()
+                HttpResponse.BodyHandlers.ofInputStream()
             )
             .thenAccept(res -> {
                 if (res.statusCode() >= 400) {
@@ -214,7 +218,19 @@ public class Config {
                     return;
                 }
 
-                String data = res.body().trim();
+                String data;
+                try (InputStream in = res.body()) {
+                    byte[] bytes = in.readNBytes((int) MAX_TREES_BYTES + 1);
+                    if (bytes.length > MAX_TREES_BYTES) {
+                        LOG.warn("Trees response exceeds {} bytes, ignoring", MAX_TREES_BYTES);
+                        return;
+                    }
+                    data = new String(bytes, StandardCharsets.UTF_8).trim();
+                } catch (IOException e) {
+                    LOG.warn("Failed to read trees response", e);
+                    return;
+                }
+
                 if (data.isEmpty()) {
                     LOG.error("Response body is empty");
                     return;
@@ -249,9 +265,15 @@ public class Config {
     }
 
     private static List<TreeWaypoints.Tree> parseTrees(String json) {
-        List<TreeWaypoints.Tree> result = new ArrayList<>();
+        JsonArray trees = JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("trees");
+        if (trees == null) return List.of();
 
-        for (JsonElement element : JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("trees")) {
+        List<TreeWaypoints.Tree> result = new ArrayList<>(Math.min(trees.size(), MAX_TREES));
+        for (JsonElement element : trees) {
+            if (result.size() >= MAX_TREES) {
+                LOG.warn("Trees data exceeds {} entries, truncating", MAX_TREES);
+                break;
+            }
             JsonObject o = element.getAsJsonObject();
             BlockPos pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
             result.add(new TreeWaypoints.Tree(o.get("n").getAsInt(), pos));
