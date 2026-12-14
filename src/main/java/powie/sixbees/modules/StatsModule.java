@@ -74,8 +74,6 @@ public class StatsModule extends Module {
     }
 
     private String getTarget() {
-        if (!Utils.canUpdate()) return "";
-
         Vec3 start = mc.player.getEyePosition(1.0f);
         Vec3 end = start.add(mc.player.getViewVector(1.0f).scale(512));
 
@@ -99,12 +97,11 @@ public class StatsModule extends Module {
             return !player.isDeadOrDying() && !(player.getHealth() <= 0);
         }, SortPriority.ClosestAngle);
 
-        if (target == null) return "";
-        return target.getName().getString();
+        return target != null ? target.getName().getString() : "";
     }
 
     private void onKeybind(Consumer<String> action) {
-        if (mc.gui.screen() != null) return;
+        if (!Utils.canUpdate() || mc.gui.screen() != null) return;
         String target = getTarget();
         if (target.isEmpty()) {
             error("No Player Found");

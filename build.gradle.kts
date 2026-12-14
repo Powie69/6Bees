@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     alias(libs.plugins.fabric.loom)
 }
@@ -32,6 +34,11 @@ dependencies {
 
     // Gson
     implementation(libs.gson)
+
+    // Testing
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 java {
@@ -92,5 +99,21 @@ tasks {
                 "-Xlint:unchecked"
             )
         )
+    }
+
+    test {
+        useJUnitPlatform {
+            excludeTags("integration")
+        }
+    }
+
+    register<Test>("integrationTest") {
+        description = "Test"
+        testClassesDirs = sourceSets.test.get().output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        testLogging.exceptionFormat = TestExceptionFormat.FULL
+        useJUnitPlatform {
+            includeTags("integration")
+        }
     }
 }

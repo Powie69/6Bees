@@ -80,8 +80,12 @@ public class PlayerStats {
     }
 
     private static DateTimeFormatter getOutputFormat() {
+        if (Modules.get() == null) return FALLBACK_OUTPUT_DATE_FORMAT; // So it can be tested in main()
+
         StatsModule module = Modules.get().get(StatsModule.class);
-        return module != null ? module.dateFormat.get().formatter() : FALLBACK_OUTPUT_DATE_FORMAT;
+        return module != null
+            ? module.dateFormat.get().formatter()
+            : FALLBACK_OUTPUT_DATE_FORMAT;
     }
 
     // fetching
@@ -107,7 +111,7 @@ public class PlayerStats {
     static void main() {
         Stats s = getStats("Powie69");
         System.out.println(s.name());
-//        System.out.println("member since: " + s.prettyMemberSince());
+        System.out.println("member since: " + s.prettyMemberSince());
         System.out.println("All time kills: " + s.allTime().kills());
         System.out.println("All time deaths: " + s.allTime().deaths());
         System.out.println("All time K/D: " + s.allTime().killDeathRatio());
