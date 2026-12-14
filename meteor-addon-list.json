@@ -6,7 +6,11 @@
   ],
   "icon": "https://raw.githubusercontent.com/Powie69/6Bees/refs/heads/main/src/main/resources/assets/sixbees/icon.gif",
   "tags": [
+    "Automation",
+    "Exploit",
+    "Movement",
+    "QoL",
     "Utility",
-    "QoL"
+    "World"
   ]
 }

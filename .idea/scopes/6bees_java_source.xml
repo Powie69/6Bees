@@ -1,3 +1,0 @@
-<component name="DependencyValidationManager">
-    <scope name="6bees java" pattern="file[sixbees.main]:java//*||file[sixbees.test]:java//*" />
-</component>

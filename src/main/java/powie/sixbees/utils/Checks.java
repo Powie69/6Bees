@@ -34,6 +34,7 @@ public class Checks {
     }
 
     public static boolean isDevEnvOrHasExtraArgs() {
+//        return false;
         return EXTRA_FEATURES_ENABLED;
     }
 }
