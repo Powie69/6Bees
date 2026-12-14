@@ -54,7 +54,7 @@ public class AutoLogin extends Module {
         super(SixBees.CATEGORY, "auto-login", "Runs /login command when you join 6b6t.");
     }
 
-    @EventHandler(priority = EventPriority.HIGH) // high so it works with anti-spam
+    @EventHandler()
     private void onMessageReceived(ReceiveMessageEvent event) {
         if (mc.hasSingleplayerServer()) return;
         if (!is6B6T()) return;

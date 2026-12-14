@@ -7,7 +7,7 @@
  * Derivative works must remain under the same license.
  */
 
-package powie.sixbees.mixin;
+package powie.sixbees.mixin.meteor;
 
 import meteordevelopment.meteorclient.systems.config.Config;
 import org.spongepowered.asm.mixin.Mixin;

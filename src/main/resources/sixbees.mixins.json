@@ -4,11 +4,12 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ClientPacketListenerMixin",
-    "ConfigMixin",
     "DisconnectedScreenMixin",
     "MapRendererMixin",
     "ServerboundCustomPayloadPacket",
-    "TextDisplayAccessor"
+    "TextDisplayAccessor",
+    "meteor.ConfigMixin",
+    "meteor.LambdaListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
