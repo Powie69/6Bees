@@ -36,8 +36,13 @@ Read-only. Output everything in chat and never edit files.
 
 ## Output format
 
+Release Title:
 ```
 6Bees <version>
+```
+
+Release Body:
+```
 For Minecraft version: <mc version>
 
 ### Changes
