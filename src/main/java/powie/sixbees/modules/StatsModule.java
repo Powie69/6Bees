@@ -89,6 +89,7 @@ public class StatsModule extends Module {
                 // if their feet are offscreen they don't get selected
                 // Also happens in meteor's tracer with offscreen mode
                 // TODO: "fix" it on meteor then fix it here
+                // https://github.com/MeteorDevelopment/meteor-client/pull/6872
                 Vector3d pos = new Vector3d(entity.xo, entity.yo, entity.zo);
                 if (!NametagUtils.to2D(pos, 1, false, false)) return false;
                 if (pos.x <= 0 || pos.x >= mc.getWindow().getWidth()) return false;

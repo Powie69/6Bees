@@ -41,7 +41,7 @@ public class BaseUtils {
         return !getBaseName().isEmpty();
     }
 
-    private static BlockPos convertCoords(BlockPos pos, Dimension from, Dimension to) {
+    public static BlockPos convertCoords(BlockPos pos, Dimension from, Dimension to) {
         if (from == to) return pos;
         if (from == Dimension.Nether && to == Dimension.Overworld) {
             return new BlockPos(pos.getX() * 8, pos.getY(), pos.getZ() * 8);

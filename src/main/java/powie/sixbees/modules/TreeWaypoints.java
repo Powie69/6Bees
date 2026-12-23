@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector3d;
 import powie.sixbees.SixBees;
+import powie.sixbees.utils.BaseUtils;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -83,6 +84,15 @@ public class TreeWaypoints extends Module {
 
     private static final Identifier TREE_ICON = Identifier.fromNamespaceAndPath("sixbees", "tree.png");
 
+//    private static final List<Tree> TREES_DATA = List.of(
+//        new Tree(1, new BlockPos(5075, 89, 5402), Dimension.Overworld),
+//        new Tree(2, new BlockPos(6808, 70, -3016), Dimension.Overworld),
+//        // ...
+//        new Tree(21, new BlockPos(-7643, 63, -5033), Dimension.Nether)
+//    );
+
+//    public static final AtomicReference<List<Tree>> TREES = new AtomicReference<>(TREES_DATA);
+
     public static final AtomicReference<List<Tree>> TREES = new AtomicReference<>(readTrees());
 
     public TreeWaypoints() {
@@ -98,13 +108,11 @@ public class TreeWaypoints extends Module {
         AbstractTexture icon = mc.getTextureManager().getTexture(TREE_ICON);
 
         for (Tree tree : TREES.get()) {
-            BlockPos p = tree.pos();
+            // temporary module anyway so idc about "it lives in the wrong package"
+            // also I plan to hardcode the values soon hence why I'm doing this
+            BlockPos p = BaseUtils.convertCoords(tree.pos(), tree.dimension(), playerDim);
+            if (p == null) continue;
 
-            if (playerDim == Dimension.Nether) {
-                p = new BlockPos(Math.floorDiv(p.getX(), 8), p.getY(), Math.floorDiv(p.getZ(), 8));
-            } else if (playerDim != Dimension.Overworld) {
-                continue;
-            }
             Vector3d pos = new Vector3d(p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5);
             double dist = distanceToCamera(pos.x, pos.y, pos.z);
             if (dist > renderDistance.get()) continue;
@@ -129,6 +137,14 @@ public class TreeWaypoints extends Module {
         }
     }
 
-    public record Tree(int number, BlockPos pos) {
+    public record Tree(int number, BlockPos pos, Dimension dimension) {
+        public Tree {
+            // Gson passes null for files saved before this field existed
+            if (dimension == null) dimension = Dimension.Overworld;
+        }
+
+        public Tree(int number, BlockPos pos) {
+            this(number, pos, Dimension.Overworld);
+        }
     }
 }

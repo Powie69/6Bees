@@ -17,7 +17,6 @@ import meteordevelopment.meteorclient.settings.StringSetting;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.orbit.EventHandler;
-import meteordevelopment.orbit.EventPriority;
 import powie.sixbees.SixBees;
 
 import java.util.regex.Pattern;
@@ -30,7 +29,7 @@ public class AutoLogin extends Module {
     private final Setting<Boolean> disableOnRun = sgGeneral.add(new BoolSetting.Builder()
         .name("disable-on-run")
         .description("Disables the module after the first run")
-        .defaultValue(true)
+        .defaultValue(false)
         .build()
     );
 

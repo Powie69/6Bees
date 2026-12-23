@@ -269,16 +269,30 @@ public class Config {
         if (trees == null) return List.of();
 
         List<TreeWaypoints.Tree> result = new ArrayList<>(Math.min(trees.size(), MAX_TREES));
-        for (JsonElement element : trees) {
+        for (int i = 0; i < trees.size(); i++) {
             if (result.size() >= MAX_TREES) {
                 LOG.warn("Trees data exceeds {} entries, truncating", MAX_TREES);
                 break;
             }
+            JsonElement element = trees.get(i);
+            if (!element.isJsonObject()) continue;
             JsonObject o = element.getAsJsonObject();
-            BlockPos pos = new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt());
-            result.add(new TreeWaypoints.Tree(o.get("n").getAsInt(), pos));
+
+            int n = getInt(o, "n", i);
+            BlockPos pos = new BlockPos(
+                getInt(o, "x", 0),
+                getInt(o, "y", 63), //63 = sea level
+                getInt(o, "z", 0));
+            result.add(new TreeWaypoints.Tree(n, pos));
         }
 
         return result;
+    }
+
+    private static int getInt(JsonObject o, String key, int fallback) {
+        JsonElement el = o.get(key);
+        return el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()
+                ? el.getAsInt()
+                : fallback;
     }
 }
