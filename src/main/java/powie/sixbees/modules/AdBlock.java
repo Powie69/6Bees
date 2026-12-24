@@ -68,6 +68,7 @@ public class AdBlock extends Module {
         "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ 6b6t »"
     );
 
+    // TODO: use 6bees-data for rules
     // TODO: setting for blocking GitHub links maybe
     // TODO: custom widget for showing blocked stats
     public AdBlock() {
