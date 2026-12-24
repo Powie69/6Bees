@@ -12,8 +12,7 @@ package powie.sixbees.commands;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import static powie.sixbees.utils.stats.PlayerStats.openStatsScreen;
 import static powie.sixbees.utils.stats.PlayerStats.sendStatsAsMessage;
@@ -24,9 +23,9 @@ public class StatsCommand extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("player", StringArgumentType.word())
-            .suggests((_, suggestions) -> SharedSuggestionProvider.suggest(
+            .suggests((_, suggestions) -> SuggestionContext.suggest(
                 mc.getConnection().getOnlinePlayers().stream().map(info -> info.getProfile().name()),
                 suggestions
             ))

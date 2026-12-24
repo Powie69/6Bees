@@ -18,7 +18,7 @@ import meteordevelopment.meteorclient.utils.render.NametagUtils;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.meteorclient.utils.world.Dimension;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector3d;
@@ -105,7 +105,7 @@ public class TreeWaypoints extends Module {
         Vector3d center = new Vector3d(mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0, 0);
         int textRenderDist = textRenderDistance.get();
         Dimension playerDim = getDimension();
-        AbstractTexture icon = mc.getTextureManager().getTexture(TREE_ICON);
+        TextureHandle icon = mc.getTextureManager().getTexture(TREE_ICON);
 
         for (Tree tree : TREES.get()) {
             // temporary module anyway so idc about "it lives in the wrong package"
@@ -121,7 +121,7 @@ public class TreeWaypoints extends Module {
             NametagUtils.begin(pos, event.graphics);
             Renderer2D.TEXTURE.begin();
             Renderer2D.TEXTURE.texQuad(-16, -16, 32, 32, iconColor.get());
-            Renderer2D.TEXTURE.render(icon.getTextureView(), icon.getSampler());
+            Renderer2D.TEXTURE.render(icon.textureView(), icon.sampler());
             if (!textWhenLooking.get() || pos.distance(center) <= textRenderDist) {
                 text.begin(event.graphics);
 

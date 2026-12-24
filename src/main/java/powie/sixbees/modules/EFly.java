@@ -452,12 +452,12 @@ public class EFly extends Module {
         if (!underCollidable && under2Collidable) {
             ((IVec3) event.movement).meteor$set(event.movement.x, -0.1f, event.movement.z);
             // clamp between -50 and 20 (>= 30 will pop you off, but lag makes that threshold lower)
-            mc.player.setXRot(Mth.clamp(mc.player.getXRot(0), -50.f, 20.f));
+            mc.player.setXRot(Math.clamp(mc.player.getXRot(0), -50.f, 20.f));
         }
 
         if (underCollidable) {
             ((IVec3) event.movement).meteor$set(event.movement.x, -0.03f, event.movement.z);
-            mc.player.setXRot(Mth.clamp(mc.player.getXRot(0), -50.f, 20.f));
+            mc.player.setXRot(Math.clamp(mc.player.getXRot(0), -50.f, 20.f));
 
             if (mc.player.position().y <= mc.player.blockPosition().below().getY() + 1.34f) {
                 ((IVec3) event.movement).meteor$set(event.movement.x, 0, event.movement.z);

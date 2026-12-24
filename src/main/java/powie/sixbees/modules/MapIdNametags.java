@@ -157,7 +157,7 @@ public class MapIdNametags extends Module {
 
     private int getRenderCount() {
         int count = culling.get() ? maxCullCount.get() : entityList.size();
-        count = Mth.clamp(count, 0, entityList.size());
+        count = Math.clamp(count, 0, entityList.size());
 
         return count;
     }

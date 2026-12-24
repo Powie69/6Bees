@@ -19,15 +19,21 @@ import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
+import net.minecraft.core.Holder;
 import net.minecraft.network.Connection;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import powie.sixbees.events.SendCommandEvent;
 import powie.sixbees.modules.AntiTinnitus;
+
+import java.util.Optional;
+import java.util.function.Consumer;
 
 import static meteordevelopment.meteorclient.MeteorClient.EVENT_BUS;
 
@@ -53,15 +59,25 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
         method = "handleExplosion",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/multiplayer/ClientLevel;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"
+            target = "Ljava/util/Optional;ifPresent(Ljava/util/function/Consumer;)V",
+            ordinal = 0
         )
     )
-    private void onExplosion(ClientLevel instance, double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch, boolean useDistance, Operation<Void> original) {
+    private void onExplosionSound(Optional<Holder<SoundEvent>> optional, Consumer<Holder<SoundEvent>> consumer, Operation<Void> original, @Local Vec3 center) {
         AntiTinnitus module = Modules.get().get(AntiTinnitus.class);
 
-        if (module.isActive() && module.explosionSound.get()) {
-            original.call(instance, x, y, z, sound, category, (float) (volume * module.explosionVolume.get()), (float) (pitch * module.explosionPitch.get()), useDistance);
+        if (!module.isActive() || !module.explosionSound.get()) {
+            original.call(optional, consumer);
+            return;
         }
+
+        optional.ifPresent(holder -> {
+            RandomSource random = minecraft.level.getRandom();
+            float pitch = 0.7f * (1.0f + (random.nextFloat() - random.nextFloat()) * 0.2f);
+            minecraft.level.playLocalSound(center.x(), center.y(), center.z(), holder.value(), SoundSource.BLOCKS,
+                4.0f * module.explosionVolume.get().floatValue(),
+                pitch * module.explosionPitch.get().floatValue(), false);
+        });
     }
 
 }

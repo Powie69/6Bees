@@ -56,7 +56,7 @@ public abstract class DisconnectedScreenMixin extends Screen {
         if (url.isEmpty()) return;
 
         layout.addChild(
-            new Button.Builder(
+            Button.builder(
                 Component.literal("Open Verification Link"),
                 _ -> Blaze3D.openUri(URI.create(url))).build()
         );

@@ -12,7 +12,7 @@ package powie.sixbees.commands;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
 import meteordevelopment.meteorclient.utils.Utils;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import powie.sixbees.gui.BaseTab.AddBaseScreen;
 
 public class AddBase extends Command {
@@ -21,7 +21,7 @@ public class AddBase extends Command {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.executes(_ -> {
             Utils.screenToOpen = new AddBaseScreen(null);
             return SINGLE_SUCCESS;
