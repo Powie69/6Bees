@@ -26,11 +26,10 @@ import powie.sixbees.SixBees;
 import powie.sixbees.utils.BaseUtils;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static meteordevelopment.meteorclient.utils.player.PlayerUtils.distanceToCamera;
 import static meteordevelopment.meteorclient.utils.player.PlayerUtils.getDimension;
-import static powie.sixbees.utils.Config.readTrees;
+
 
 /**
  * Waypoints locations are derived from <a href="https://map.argus.tools/data/xmas-trees.json">Argus community map</a>
@@ -84,16 +83,32 @@ public class TreeWaypoints extends Module {
 
     private static final Identifier TREE_ICON = Identifier.fromNamespaceAndPath("sixbees", "tree.png");
 
-//    private static final List<Tree> TREES_DATA = List.of(
-//        new Tree(1, new BlockPos(5075, 89, 5402), Dimension.Overworld),
-//        new Tree(2, new BlockPos(6808, 70, -3016), Dimension.Overworld),
-//        // ...
-//        new Tree(21, new BlockPos(-7643, 63, -5033), Dimension.Nether)
-//    );
-
-//    public static final AtomicReference<List<Tree>> TREES = new AtomicReference<>(TREES_DATA);
-
-    public static final AtomicReference<List<Tree>> TREES = new AtomicReference<>(readTrees());
+    private static final List<Tree> TREES_DATA = List.of(
+        new Tree(1, new BlockPos(5075, 89, 5402)),
+        new Tree(2, new BlockPos(6808, 70, -3016)),
+        new Tree(3, new BlockPos(8988, 105, -1855)),
+        new Tree(4, new BlockPos(7191, 75, -6793)),
+        new Tree(5, new BlockPos(-5833, 80, 2711)),
+        new Tree(6, new BlockPos(-5656, 103, -1160)),
+        new Tree(7, new BlockPos(2144, 110, -6176)),
+        new Tree(8, new BlockPos(-1993, 87, 6007)),
+        new Tree(9, new BlockPos(-1543, 130, -6239)),
+        new Tree(10, new BlockPos(-5632, 128, 2936)),
+        new Tree(11, new BlockPos(-5488, 87, -3136)),
+        new Tree(12, new BlockPos(-3383, 62, 5350)),
+        new Tree(13, new BlockPos(5335, 163, 3367)),
+        new Tree(14, new BlockPos(6040, 135, 1384)),
+        new Tree(15, new BlockPos(5751, 113, -2187)),
+        new Tree(16, new BlockPos(6448, 97, -720)),
+        new Tree(17, new BlockPos(-4800, 87, -3888)),
+        new Tree(18, new BlockPos(-848, 102, 3936)),
+        new Tree(19, new BlockPos(7868, 85, 3517)),
+        new Tree(20, new BlockPos(2899, 75, 1077), Dimension.Nether),
+        new Tree(21, new BlockPos(-7643, 63, -5033)),
+        new Tree(22, new BlockPos(8098, 63, -5247)),
+        new Tree(23, new BlockPos(2484, 80, -2891), Dimension.End),
+        new Tree(24, new BlockPos(-4189, 63, 7832))
+    );
 
     public TreeWaypoints() {
         super(SixBees.CATEGORY, "tree-waypoints", "Shows waypoints for all known Christmas tree locations.");
@@ -107,7 +122,7 @@ public class TreeWaypoints extends Module {
         Dimension playerDim = getDimension();
         AbstractTexture icon = mc.getTextureManager().getTexture(TREE_ICON);
 
-        for (Tree tree : TREES.get()) {
+        for (Tree tree : TREES_DATA) {
             // temporary module anyway so idc about "it lives in the wrong package"
             // also I plan to hardcode the values soon hence why I'm doing this
             BlockPos p = BaseUtils.convertCoords(tree.pos(), tree.dimension(), playerDim);
