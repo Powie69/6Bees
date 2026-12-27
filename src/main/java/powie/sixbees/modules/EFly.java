@@ -47,6 +47,7 @@ import java.util.ArrayDeque;
  * Acceleration logic is derived from Volytra fly (CC0-1.0) authored by Volizray
  *
  * @see <a href="https://en.wikipedia.org/wiki/Exponential_smoothing">Exponential Smoothing</a>
+ * @see <a href="https://www.desmos.com/calculator/pxhn9qdmtw">Default acceleration setting visualizer</a>
  * @see <a href="https://github.com/Volizray/VolytraFly-Addon">Volytra fly addon</a>
  */
 public class EFly extends Module {
@@ -128,6 +129,7 @@ public class EFly extends Module {
         .name("minimum-horizontal-speed")
         .description("The speed you start at when moving horizontally (before acceleration starts)")
         .min(0)
+        .sliderMax(20)
         .defaultValue(2.999)
         .build()
     );
@@ -135,8 +137,9 @@ public class EFly extends Module {
     public final Setting<Double> maximumHorizontalSpeed = sgSpeed.add(new DoubleSetting.Builder()
         .name("maximum-horizontal-speed")
         .description("The fastest horizontal speed will go (blocks per tick)")
-        .defaultValue(14.999)
-        .min(0)
+        .defaultValue(10)
+        .min(0.01)
+        .sliderMax(30)
         .build()
     );
 
@@ -177,7 +180,7 @@ public class EFly extends Module {
         .name("maximum-vertical-speed")
         .description("The fastest vertical speed will go (blocks per tick)")
         .defaultValue(5.999)
-        .min(0)
+        .min(0.01)
         .build()
     );
 

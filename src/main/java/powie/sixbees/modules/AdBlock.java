@@ -29,6 +29,8 @@ import java.util.regex.Pattern;
 import static powie.sixbees.utils.Checks.is6B6T;
 import static powie.sixbees.utils.Checks.isDevEnvOrHasExtraArgs;
 
+// Waiting 15s? Legend cuts /tpa warmup to 3s · [See Legend]
+
 public class AdBlock extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
