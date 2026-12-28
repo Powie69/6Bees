@@ -29,8 +29,6 @@ import static powie.sixbees.hud.SixBeesStarscript.setTpFields;
 // Wait 27 seconds before requesting this player again.
 // ✦ You're now playing on worker-1, hosted on node-15 in us-east.
 
-// 00000000000000ax cancelled the teleport.
-
 public class ChatListener {
     private static final Pattern YOU_TO_OTHER_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\..*$");
     private static final Pattern OTHER_TO_YOU_PATTERN = pattern("^Request from (.+?) accepted\\. .+? arrives in (\\d+) seconds\\..*$");
@@ -49,6 +47,7 @@ public class ChatListener {
         // cancels / failures (fuck these inconsistencies)
         clearOn(TPA_CANCEL_PATTERN),
         clearOn("^Teleport failed.*$"),
+        clearOn("^\\S+ cancelled the teleport\\.$"),
         clearOn("^Your pending teleport has been cancelled\\.$"),
         clearOn("^Successfully cancelled your pending teleport request to:.*$"),
         clearOn("^You crouched, so the teleport was cancelled\\..*$"),

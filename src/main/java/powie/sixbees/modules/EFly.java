@@ -147,6 +147,7 @@ public class EFly extends Module {
         .name("horizontal-acceleration-plateau")
         .description("The horizontal speed where acceleration will tend to 0")
         .min(0.01)
+        .sliderMax(20)
         .defaultValue(14.999)
         .build()
     );

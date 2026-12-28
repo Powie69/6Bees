@@ -29,14 +29,12 @@ import java.util.regex.Pattern;
 import static powie.sixbees.utils.Checks.is6B6T;
 import static powie.sixbees.utils.Checks.isDevEnvOrHasExtraArgs;
 
-// Waiting 15s? Legend cuts /tpa warmup to 3s · [See Legend]
-
 public class AdBlock extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
 
     private final Setting<Boolean> filterChat = sgGeneral.add(new BoolSetting.Builder()
-        .name("chat")
-        .description("Blocks server announcements")
+        .name("server-announcements")
+        .description("Blocks server announcements in chat")
         .defaultValue(true)
         .onChanged(_ -> isAllSettingsOff())
         .build()
@@ -61,13 +59,15 @@ public class AdBlock extends Module {
     private Setting<Boolean> debugFilterChat;
 
     /**
-     * @see <a href="https://regex101.com/r/QNPk9U/1">Source</a>
+     * @see <a href="https://regex101.com/r/QNPk9U/1">regex source</a>
      */
-    private final Pattern discordLinkPattern = Pattern.compile("(https://)?(www\\.)?(((discord(app)?)?\\.com/invite)|((discord(app)?)?\\.gg))/(?<invite>.+)");
-    private final List<String> startsWithRules = List.of(
-        "Please add your email ",
-        "▬▬▬▬▬▬▬▬▬▬ 6b6t »",
-        "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ 6b6t »"
+    private final Pattern discordLinkPattern = Pattern.compile("(https://)?(www\\.)?(((discord(app)?)?\\.com/invite)|((discord(app)?)?\\.gg))/");
+    private final List<Pattern> messagePatterns = List.of(
+        Pattern.compile("Please add your email "),
+        Pattern.compile("▬▬▬▬▬▬▬▬▬▬ 6b6t »"),
+        Pattern.compile("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ 6b6t »"),
+        Pattern.compile("Waiting \\d+s\\? Legend cuts /tpa warmup to \\d+s"),
+        Pattern.compile("Fast \\d+s teleport via .+?'s Legend perk\\. Keep \\d+s on every teleport")
     );
 
     // TODO: use 6bees-data for rules
@@ -97,13 +97,13 @@ public class AdBlock extends Module {
         String message = event.getMessage().getString();
 
         if (filterChat.get()) {
-            for (String rule : startsWithRules) {
-                if (!message.startsWith(rule)) continue;
+            for (Pattern rule : messagePatterns) {
+                if (!rule.matcher(message).lookingAt()) continue;
                 event.cancel();
 
                 if (!isDevEnvOrHasExtraArgs() || !debugFilterChat.get()) return;
                 MutableComponent infoText = Component.literal(
-                    "Blocked server message rule #" + (startsWithRules.indexOf(rule) + 1)
+                    "Blocked server message rule #" + (messagePatterns.indexOf(rule) + 1)
                 ).withStyle(style -> style.withHoverEvent(
                     new HoverEvent.ShowText(Component.literal(message))
                 ));
