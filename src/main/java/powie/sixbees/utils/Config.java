@@ -65,7 +65,7 @@ public class Config {
             createIfAbsent(file);
         }
         fetchMaps();
-        fetchTrees();
+//        fetchTrees();
     }
 
     private static void createIfAbsent(Path file) {
@@ -244,7 +244,7 @@ public class Config {
 
                 try {
                     Files.writeString(TREES_FILE, GSON.toJson(result, TREES_TYPE));
-                    TreeWaypoints.TREES.set(result);
+//                    TreeWaypoints.TREES.set(result);
                     LOG.info("Trees config updated");
                 } catch (IOException e) {
                     LOG.warn("Failed to write trees file", e);

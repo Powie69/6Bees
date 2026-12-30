@@ -47,6 +47,7 @@ public class ChatListener {
         // cancels / failures (fuck these inconsistencies)
         clearOn(TPA_CANCEL_PATTERN),
         clearOn("^Teleport failed.*$"),
+        clearOn("^\\S+ cancelled the teleport\\.$"),
         clearOn("^Your pending teleport has been cancelled\\.$"),
         clearOn("^Successfully cancelled your pending teleport request to:.*$"),
         clearOn("^You crouched, so the teleport was cancelled\\..*$"),

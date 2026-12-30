@@ -100,8 +100,6 @@ public class SixBees extends MeteorAddon {
 
     @PostInit
     public static void postInit() {
-        if (FabricLoader.getInstance().isDevelopmentEnvironment()) Modules.get().get(AutoLogin.class).enable();
-
         if (isFirstTimeUsing) {
             Modules.get().get(FreeHome.class).enable();
             Modules.get().get(VerificationLink.class).enable();
