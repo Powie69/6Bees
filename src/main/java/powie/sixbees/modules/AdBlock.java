@@ -20,10 +20,13 @@ import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import powie.sixbees.SixBees;
+import powie.sixbees.events.PlayerMsgReceivedEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static powie.sixbees.utils.Checks.is6B6T;
@@ -36,7 +39,13 @@ public class AdBlock extends Module {
         .name("server-announcements")
         .description("Blocks server announcements in chat")
         .defaultValue(true)
-        .onChanged(_ -> isAllSettingsOff())
+        .build()
+    );
+
+    private final Setting<Boolean> cleanPlayerMsg = sgGeneral.add(new BoolSetting.Builder()
+        .name("clean-player-messages")
+        .description("removes emojis from player's username")
+        .defaultValue(true)
         .build()
     );
 
@@ -44,7 +53,6 @@ public class AdBlock extends Module {
         .name("discord-links")
         .description("Blocks discord links sent by players")
         .defaultValue(true)
-        .onChanged(_ -> isAllSettingsOff())
         .build()
     );
 
@@ -52,7 +60,6 @@ public class AdBlock extends Module {
         .name("wither-bars")
         .description("Hides wither bars. Except for hotspots")
         .defaultValue(true)
-        .onChanged(_ -> isAllSettingsOff())
         .build()
     );
 
@@ -62,6 +69,7 @@ public class AdBlock extends Module {
      * @see <a href="https://regex101.com/r/QNPk9U/1">regex source</a>
      */
     private final Pattern discordLinkPattern = Pattern.compile("(https://)?(www\\.)?(((discord(app)?)?\\.com/invite)|((discord(app)?)?\\.gg))/");
+    private final Pattern EMOJI_PATTERN = Pattern.compile("[\\p{So}\\p{Sk}\\p{Cs}\\uFE0F\\u200D\\u20E3]|[\\uD83C-\\uD83E][\\uDC00-\\uDFFF]");
     private final List<Pattern> messagePatterns = List.of(
         Pattern.compile("Please add your email "),
         Pattern.compile("▬▬▬▬▬▬▬▬▬▬ 6b6t »"),
@@ -88,7 +96,6 @@ public class AdBlock extends Module {
     @Override
     public void onActivate() {
         if (!is6B6T()) error("This module is only compatible with 6b6t");
-        if (isAllSettingsOff()) toggle();
     }
 
     @EventHandler
@@ -116,6 +123,12 @@ public class AdBlock extends Module {
     }
 
     @EventHandler
+    private void onPlayerMsgReceived(PlayerMsgReceivedEvent event) {
+        if (!is6B6T() || !cleanPlayerMsg.get()) return;
+        event.setDisplay(cleanPlayerPrefix(event));
+    }
+
+    @EventHandler
     private void onRenderBossBar(RenderBossBarEvent.BossIterator event) {
         if (!is6B6T()) return;
         if (!filterWithers.get()) return;
@@ -127,11 +140,64 @@ public class AdBlock extends Module {
         event.iterator = filtered.iterator();
     }
 
-    private boolean isAllSettingsOff() {
-        if (!filterChat.get() && !discordLinks.get() && !filterWithers.get()) {
-            error("No settings are enabled!");
-            return true;
+    /**
+     * Components are immutable styled trees, so the prefix can't be edited as a plain string
+     * without dropping formatting. This mirrors Meteor's BetterChat anti-spam/anti-clear code:
+     * visit the styled text chunks and rebuild a {@link MutableComponent} with each style intact.
+     * Only text before the {@code »} is cleaned; the arrow and message are copied through unchanged.
+     */
+    private Component cleanPlayerPrefix(PlayerMsgReceivedEvent event) {
+        int arrow = event.getRawMessage().indexOf('»');
+        List<Component> prefix = new ArrayList<>();
+        MutableComponent suffix = Component.empty();
+        int[] offset = {0};
+
+        event.getDisplay().visit((style, text) -> {
+            int start = offset[0];
+            int end = start + text.length();
+            offset[0] = end;
+
+            String prefixText = start < arrow ? text.substring(0, Math.min(text.length(), arrow - start)) : "";
+            String suffixText = end <= arrow ? "" : start >= arrow ? text : text.substring(arrow - start);
+
+            if (!prefixText.isEmpty()) prefix.add(Component.literal(prefixText).withStyle(style));
+            if (!suffixText.isEmpty()) suffix.append(Component.literal(suffixText).withStyle(style));
+            return Optional.empty();
+        }, Style.EMPTY);
+
+        return cleanPrefix(prefix).append(suffix);
+    }
+
+    private MutableComponent cleanPrefix(List<Component> pieces) {
+        StringBuilder joined = new StringBuilder();
+        for (Component piece : pieces) joined.append(piece.getString().replaceAll("\\s", " "));
+
+        String cleaned = EMOJI_PATTERN.matcher(joined)
+            .replaceAll("")
+            .replaceAll("\\s+", " ")
+            .replaceAll("\\[\\s+", "[")
+            .replaceAll("\\s+]", "]")
+            .stripLeading();
+
+        // cleaned is a subsequence of joined — mark surviving chars, regroup by piece
+        boolean[] keep = new boolean[joined.length()];
+        for (int i = 0, c = 0; i < joined.length() && c < cleaned.length(); i++) {
+            if (joined.charAt(i) == cleaned.charAt(c)) {
+                keep[i] = true;
+                c++;
+            }
         }
-        return false;
+
+        MutableComponent out = Component.empty();
+        int pos = 0;
+        for (Component piece : pieces) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = pos; i < pos + piece.getString().length(); i++) {
+                if (keep[i]) sb.append(joined.charAt(i));
+            }
+            if (!sb.isEmpty()) out.append(Component.literal(sb.toString()).withStyle(piece.getStyle()));
+            pos += piece.getString().length();
+        }
+        return out;
     }
 }
