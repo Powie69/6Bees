@@ -9,7 +9,6 @@
 
 package powie.sixbees.modules;
 
-import meteordevelopment.meteorclient.events.game.ReceiveMessageEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
@@ -18,7 +17,7 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.orbit.EventHandler;
 import powie.sixbees.SixBees;
-import powie.sixbees.utils.StringUtils;
+import powie.sixbees.events.PlayerMsgReceivedEvent;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -112,12 +111,9 @@ public class AutoWhisper extends Module {
     }
 
     @EventHandler
-    private void onMessageReceive(ReceiveMessageEvent event) {
-        String unparsedMessage = event.getMessage().getString();
-        if (!unparsedMessage.contains("»")) return;
-
-        String message = StringUtils.parsePlayerMessage(unparsedMessage).toLowerCase();
-        String name = StringUtils.parsePlayerName(unparsedMessage);
+    private void onPlayerMsgReceived(PlayerMsgReceivedEvent event) {
+        String name = event.getPlayerName();
+        String message = event.getMessage().toLowerCase();
 
         if (ignoredPlayers.get().contains(name) || mc.player.getName().equals(name)) return;
         if (mode.get() == keywordType.SIMPLE) {
