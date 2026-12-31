@@ -7,36 +7,16 @@
  * Derivative works must remain under the same license.
  */
 
-package powie.sixbees.events;
+package powie.sixbees.events.listeners;
 
 import meteordevelopment.meteorclient.MeteorClient;
-import meteordevelopment.meteorclient.events.game.GameJoinedEvent;
-import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.game.ReceiveMessageEvent;
 import meteordevelopment.orbit.EventHandler;
-import powie.sixbees.utils.Checks;
+import powie.sixbees.events.PlayerMsgReceivedEvent;
 
-public class PlayerMessageListener {
-    private boolean active = false;
-
-    public PlayerMessageListener() {
-        MeteorClient.EVENT_BUS.subscribe(this);
-    }
-
-    @EventHandler
-    private void onJoinGame(GameJoinedEvent event) {
-        if (Checks.is6B6T()) active = true;
-    }
-
-    @EventHandler
-    private void onLeaveGame(GameLeftEvent event) {
-        active = false;
-    }
-
+public class PlayerMsgListener implements ServerListener {
     @EventHandler
     private void onMessageReceive(ReceiveMessageEvent event) {
-        if (!active) return;
-
         String message = event.getMessage().getString();
         if (!message.contains("»")) return;
 

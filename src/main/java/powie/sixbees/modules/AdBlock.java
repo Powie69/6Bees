@@ -25,9 +25,11 @@ import powie.sixbees.SixBees;
 import powie.sixbees.events.PlayerMsgReceivedEvent;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static powie.sixbees.utils.Checks.is6B6T;
 import static powie.sixbees.utils.Checks.isDevEnvOrHasExtraArgs;
@@ -125,7 +127,7 @@ public class AdBlock extends Module {
     @EventHandler
     private void onPlayerMsgReceived(PlayerMsgReceivedEvent event) {
         if (!is6B6T() || !cleanPlayerMsg.get()) return;
-        event.setDisplay(cleanPlayerPrefix(event));
+        event.setDisplay(stripEmojiFromPrefix(event));
     }
 
     @EventHandler
@@ -140,37 +142,29 @@ public class AdBlock extends Module {
         event.iterator = filtered.iterator();
     }
 
-    /**
-     * Components are immutable styled trees, so the prefix can't be edited as a plain string
-     * without dropping formatting. This mirrors Meteor's BetterChat anti-spam/anti-clear code:
-     * visit the styled text chunks and rebuild a {@link MutableComponent} with each style intact.
-     * Only text before the {@code »} is cleaned; the arrow and message are copied through unchanged.
-     */
-    private Component cleanPlayerPrefix(PlayerMsgReceivedEvent event) {
+    private Component stripEmojiFromPrefix(PlayerMsgReceivedEvent event) {
         int arrow = event.getRawMessage().indexOf('»');
         List<Component> prefix = new ArrayList<>();
         MutableComponent suffix = Component.empty();
         int[] offset = {0};
 
         event.getDisplay().visit((style, text) -> {
-            int start = offset[0];
-            int end = start + text.length();
-            offset[0] = end;
+            int split = Math.clamp(arrow - offset[0], 0, text.length());
+            offset[0] += text.length();
 
-            String prefixText = start < arrow ? text.substring(0, Math.min(text.length(), arrow - start)) : "";
-            String suffixText = end <= arrow ? "" : start >= arrow ? text : text.substring(arrow - start);
-
-            if (!prefixText.isEmpty()) prefix.add(Component.literal(prefixText).withStyle(style));
-            if (!suffixText.isEmpty()) suffix.append(Component.literal(suffixText).withStyle(style));
+            if (split > 0) prefix.add(Component.literal(text.substring(0, split)).withStyle(style));
+            if (split < text.length()) suffix.append(Component.literal(text.substring(split)).withStyle(style));
             return Optional.empty();
         }, Style.EMPTY);
 
-        return cleanPrefix(prefix).append(suffix);
+        return stripEmoji(prefix).append(suffix);
     }
 
-    private MutableComponent cleanPrefix(List<Component> pieces) {
-        StringBuilder joined = new StringBuilder();
-        for (Component piece : pieces) joined.append(piece.getString().replaceAll("\\s", " "));
+    private MutableComponent stripEmoji(List<Component> pieces) {
+        String joined = pieces.stream()
+            .map(Component::getString)
+            .collect(Collectors.joining())
+            .replaceAll("\\s", " ");
 
         String cleaned = EMOJI_PATTERN.matcher(joined)
             .replaceAll("")
@@ -179,25 +173,33 @@ public class AdBlock extends Module {
             .replaceAll("\\s+]", "]")
             .stripLeading();
 
-        // cleaned is a subsequence of joined — mark surviving chars, regroup by piece
-        boolean[] keep = new boolean[joined.length()];
-        for (int i = 0, c = 0; i < joined.length() && c < cleaned.length(); i++) {
-            if (joined.charAt(i) == cleaned.charAt(c)) {
-                keep[i] = true;
-                c++;
-            }
-        }
+        // `cleaned` is flat and lost each piece's style, so find which `joined` chars survived
+        boolean[] keep = survivingIndexes(joined, cleaned);
 
         MutableComponent out = Component.empty();
         int pos = 0;
         for (Component piece : pieces) {
-            StringBuilder sb = new StringBuilder();
-            for (int i = pos; i < pos + piece.getString().length(); i++) {
-                if (keep[i]) sb.append(joined.charAt(i));
+            int end = pos + piece.getString().length();
+            StringBuilder kept = new StringBuilder();
+            for (; pos < end; pos++) {
+                if (keep[pos]) kept.append(joined.charAt(pos));
             }
-            if (!sb.isEmpty()) out.append(Component.literal(sb.toString()).withStyle(piece.getStyle()));
-            pos += piece.getString().length();
+            if (!kept.isEmpty()) out.append(Component.literal(kept.toString()).withStyle(piece.getStyle()));
         }
         return out;
+    }
+
+    private static boolean[] survivingIndexes(String before, String after) {
+        boolean[] survived = new boolean[before.length()];
+        int next = 0;
+        for (int i = 0; i < before.length() && next < after.length(); i++) {
+            if (before.charAt(i) == after.charAt(next)) {
+                survived[i] = true;
+                next++;
+            }
+        }
+        // not a subsequence: keep the original rather than mangle it
+        if (next < after.length()) Arrays.fill(survived, true);
+        return survived;
     }
 }

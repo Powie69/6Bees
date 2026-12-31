@@ -29,7 +29,7 @@ import powie.sixbees.utils.BaseUtils;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static powie.sixbees.events.ChatListener.TPA_CANCEL_PATTERN;
+import static powie.sixbees.events.listeners.TeleportMsgListener.TPA_CANCEL_PATTERN;
 
 public class TpTweaks extends Module {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();

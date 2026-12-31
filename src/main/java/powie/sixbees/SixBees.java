@@ -26,8 +26,7 @@ import powie.sixbees.commands.AddBase;
 import powie.sixbees.commands.GetMapId;
 import powie.sixbees.commands.Seedmap;
 import powie.sixbees.commands.StatsCommand;
-import powie.sixbees.events.ChatListener;
-import powie.sixbees.events.PlayerMessageListener;
+import powie.sixbees.events.listeners.ListenerManager;
 import powie.sixbees.gui.BaseTab;
 import powie.sixbees.hud.SixBeesStarscript;
 import powie.sixbees.hud.TextPresets;
@@ -95,9 +94,7 @@ public class SixBees extends MeteorAddon {
         Tabs.add(new BaseTab());
 
         // Event listeners
-        // TODO: detect 6b6t joining in 1 place and subscribe these
-        new ChatListener();
-        new PlayerMessageListener();
+        new ListenerManager();
 
     }
 

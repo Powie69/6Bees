@@ -7,14 +7,10 @@
  * Derivative works must remain under the same license.
  */
 
-package powie.sixbees.events;
+package powie.sixbees.events.listeners;
 
-import meteordevelopment.meteorclient.MeteorClient;
-import meteordevelopment.meteorclient.events.game.GameJoinedEvent;
-import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.game.ReceiveMessageEvent;
 import meteordevelopment.orbit.EventHandler;
-import powie.sixbees.utils.Checks;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -29,7 +25,7 @@ import static powie.sixbees.hud.SixBeesStarscript.setTpFields;
 // Wait 27 seconds before requesting this player again.
 // ✦ You're now playing on worker-1, hosted on node-15 in us-east.
 
-public class ChatListener {
+public class TeleportMsgListener implements ServerListener {
     private static final Pattern YOU_TO_OTHER_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\..*$");
     private static final Pattern OTHER_TO_YOU_PATTERN = pattern("^Request from (.+?) accepted\\. .+? arrives in (\\d+) seconds\\..*$");
     private static final Pattern HOME_TELEPORT_PATTERN = pattern("^Teleporting to (.+?) in (\\d+) seconds\\. \\[Cancel]$");
@@ -54,31 +50,18 @@ public class ChatListener {
         clearOn("^You have no pending teleport requests to cancel!$")
     );
 
-    private boolean active = false;
-
-    public ChatListener() {
-        MeteorClient.EVENT_BUS.subscribe(this);
-    }
-
-    @EventHandler
-    private void onJoinGame(GameJoinedEvent event) {
-        if (Checks.is6B6T()) active = true;
-    }
-
-    @EventHandler
-    private void onLeaveGame(GameLeftEvent event) {
-        active = false;
-        setTpFields(0, "");
-    }
-
     @EventHandler
     private void onMessageReceive(ReceiveMessageEvent event) {
-        if (!active) return;
         String message = event.getMessage().getString();
 
         for (TeleportHandler handler : HANDLERS) {
             if (handler.tryHandle(message)) return;
         }
+    }
+
+    @Override
+    public void onLeave() {
+        setTpFields(0, "");
     }
 
     private record TeleportHandler(Pattern pattern, Consumer<Matcher> action) {
