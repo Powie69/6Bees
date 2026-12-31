@@ -69,6 +69,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import powie.sixbees.SixBees;
+import powie.sixbees.events.PlayerMsgReceivedEvent;
+import powie.sixbees.events.SendCommandEvent;
 
 import java.net.InetSocketAddress;
 import java.util.Iterator;
@@ -525,5 +527,21 @@ public class Debugger extends Module {
     @EventHandler
     private void onRemovedWaypoint(WaypointRemovedEvent event) {
         Waypoint waypoint = event.waypoint();
+    }
+
+    // custom
+    @EventHandler
+    private void onSendCommand(SendCommandEvent event) {
+        String command = event.command;
+    }
+
+    @EventHandler
+    private void onPlayerMsgReceived(PlayerMsgReceivedEvent event) {
+        String rawMessage = event.getRawMessage();
+        String prefix = event.getPrefix();
+        String playerName = event.getPlayerName();
+        String playerRank = event.getPlayerRank();
+        String message = event.getMessage();
+        Component display = event.getDisplay();
     }
 }

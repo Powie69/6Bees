@@ -76,6 +76,7 @@ public class AdBlock extends Module {
         Pattern.compile("Please add your email "),
         Pattern.compile("▬▬▬▬▬▬▬▬▬▬ 6b6t »"),
         Pattern.compile("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ 6b6t »"),
+        Pattern.compile("6b6t » [\\s\\S]*\\\\n\\u25AC{3,}$"),
         Pattern.compile("Waiting \\d+s\\? Legend cuts /tpa warmup to \\d+s"),
         Pattern.compile("Fast \\d+s teleport via .+?'s Legend perk\\. Keep \\d+s on every teleport")
     );

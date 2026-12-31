@@ -60,6 +60,9 @@ public class PlayerMsgReceivedEvent extends Cancellable {
         return playerName;
     }
 
+    /**
+     * @return null if no rank is found
+     */
     public String getPlayerRank() {
         return playerRank;
     }

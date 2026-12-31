@@ -93,9 +93,7 @@ public class SixBees extends MeteorAddon {
         // Tabs
         Tabs.add(new BaseTab());
 
-        // Event listeners
         new ListenerManager();
-
     }
 
     @PostInit
